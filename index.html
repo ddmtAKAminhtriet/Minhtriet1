@@ -3,216 +3,351 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QUIZ 13 - Hệ thống Rank & Tích lũy Tinh Tú</title>
-  <!-- Tailwind CSS CDN -->
+  <title>Lịch Sử 11 Arena – Thi Trắc Nghiệm 13 Bài</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-          },
-        },
-      },
-    };
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
   </script>
-  <!-- Google Font: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pop { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .pop-in { animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.4); border-radius: 999px; }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 font-sans">
-  <!-- App Root -->
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
   <div id="app"></div>
-
-  <!-- Toast Container -->
-  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
-
-  <!-- Modal Container -->
-  <div id="modal-container"></div>
 
   <script>
     // =========================================================================
-    // 1. CẤU HÌNH HỆ THỐNG & HẰNG SỐ RANK – SAO – TINH TÚ
+    // 1. CẤU HÌNH HỆ THỐNG RANK, SAO, TINH TÚ
     // =========================================================================
     const RANKS = [
-      { index: 0, name: 'Ngu', color: 'text-stone-600 dark:text-stone-300', bg: 'bg-stone-200 dark:bg-stone-700', border: 'border-stone-400 dark:border-stone-500', gradient: 'from-stone-400 to-stone-600', badge: '🪨' },
-      { index: 1, name: 'Tạm', color: 'text-amber-800 dark:text-amber-300', bg: 'bg-amber-100 dark:bg-amber-900/40', border: 'border-amber-500', gradient: 'from-amber-600 to-orange-700', badge: '🥉' },
-      { index: 2, name: 'Trung bình', color: 'text-sky-700 dark:text-sky-300', bg: 'bg-sky-100 dark:bg-sky-900/40', border: 'border-sky-400', gradient: 'from-sky-400 to-blue-600', badge: '🥈' },
-      { index: 3, name: 'Khá', color: 'text-emerald-700 dark:text-emerald-300', bg: 'bg-emerald-100 dark:bg-emerald-900/40', border: 'border-emerald-400', gradient: 'from-emerald-400 to-teal-600', badge: '💎' },
-      { index: 4, name: 'Giỏi', color: 'text-purple-700 dark:text-purple-300', bg: 'bg-purple-100 dark:bg-purple-900/40', border: 'border-purple-400', gradient: 'from-purple-500 to-cyan-500', badge: '🔮' },
-      { index: 5, name: 'Xuất sắc', color: 'text-yellow-700 dark:text-yellow-300', bg: 'bg-gradient-to-r from-yellow-100 via-amber-100 to-orange-100 dark:from-yellow-900/40 dark:to-orange-900/40', border: 'border-yellow-400', gradient: 'from-yellow-400 via-amber-500 to-orange-500', badge: '👑' },
+      { id: 0, name: 'Ngu', badge: '🪨', color: 'from-slate-500 to-slate-700', text: 'text-slate-600 dark:text-slate-300', bg: 'bg-slate-100 dark:bg-slate-800' },
+      { id: 1, name: 'Tạm', badge: '🥉', color: 'from-amber-600 to-amber-800', text: 'text-amber-700 dark:text-amber-300', bg: 'bg-amber-50 dark:bg-amber-900/30' },
+      { id: 2, name: 'Trung bình', badge: '🥈', color: 'from-sky-500 to-blue-700', text: 'text-sky-700 dark:text-sky-300', bg: 'bg-sky-50 dark:bg-sky-900/30' },
+      { id: 3, name: 'Khá', badge: '🥇', color: 'from-emerald-500 to-teal-700', text: 'text-emerald-700 dark:text-emerald-300', bg: 'bg-emerald-50 dark:bg-emerald-900/30' },
+      { id: 4, name: 'Giỏi', badge: '💎', color: 'from-indigo-500 to-purple-700', text: 'text-indigo-700 dark:text-indigo-300', bg: 'bg-indigo-50 dark:bg-indigo-900/30' },
+      { id: 5, name: 'Xuất sắc', badge: '👑', color: 'from-yellow-400 via-amber-500 to-orange-600', text: 'text-amber-600 dark:text-yellow-300', bg: 'bg-yellow-50 dark:bg-yellow-900/30' }
     ];
 
-    const AREA_CONFIG = {
-      area1: { id: 'area1', title: 'BÀI 1 – BÀI 6', subtitle: 'Ôn tập kiến thức cơ bản & nền tảng', lessons: [1, 2, 3, 4, 5, 6], minRank: 0 },
-      area2: { id: 'area2', title: 'BÀI 7 – BÀI 13', subtitle: 'Chuyên đề nâng cao & mở rộng', lessons: [7, 8, 9, 10, 11, 12, 13], minRank: 2 },
-    };
-
-    const LS_KEYS = {
-      theme: 'quiz13_theme',
-      currentUid: 'quiz13_current_uid',
-      users: 'quiz13_users',
-      questions: 'quiz13_questions',
-      history: 'quiz13_history',
+    const LESSON_TITLES = {
+      1: 'Bài 1: Một số vấn đề chung về cách mạng tư sản',
+      2: 'Bài 2: Sự xác lập và phát triển của CNTB',
+      3: 'Bài 3: Sự hình thành Liên bang CHXHCN Xô viết',
+      4: 'Bài 4: Sự phát triển của CNXH từ sau CTTG II đến nay',
+      5: 'Bài 5: Quá trình xâm lược và cai trị của CNTD ở ĐNA',
+      6: 'Bài 6: Hành trình đi đến độc lập dân tộc ở ĐNA',
+      7: 'Bài 7: Chiến tranh bảo vệ Tổ quốc trong LS Việt Nam',
+      8: 'Bài 8: Một số cuộc khởi nghĩa và CT giải phóng',
+      9: 'Bài 9: Cuộc cải cách của Hồ Quý Ly và triều Hồ',
+      10: 'Bài 10: Cuộc cải cách của Lê Thánh Tông (TK XV)',
+      11: 'Bài 11: Cuộc cải cách của Minh Mạng (nửa đầu TK XIX)',
+      12: 'Bài 12: Vị trí và tầm quan trọng của Biển Đông',
+      13: 'Bài 13: Việt Nam và Biển Đông'
     };
 
     // =========================================================================
-    // 2. QUẢN LÝ STATE & LƯU TRỮ CỤC BỘ (SẴN SÀNG CHO GITHUB PAGES)
+    // 2. NGÂN HÀNG CÂU HỎI MẪU TRÍCH XUẤT TỪ dapansu11.PDF.pdf (ĐỦ 13 BÀI)
     // =========================================================================
-    let state = {
-      darkMode: localStorage.getItem(LS_KEYS.theme) === 'dark',
-      currentUid: localStorage.getItem(LS_KEYS.currentUid) || null,
-      users: JSON.parse(localStorage.getItem(LS_KEYS.users) || '[]'),
-      questions: JSON.parse(localStorage.getItem(LS_KEYS.questions) || '[]'),
-      history: JSON.parse(localStorage.getItem(LS_KEYS.history) || '[]'),
-      view: 'dashboard', // dashboard | exam | result | leaderboard | history | admin
-      activeArea: 'area1',
-      activeExam: null,
-      examQuestions: [],
-      currentQIdx: 0,
-      answers: {},
-      elapsedSeconds: 0,
-      lastResult: null,
-      lbTab: 'rank', // rank | stars | tinhTu
-      adminTab: 'questions', // questions | stats | users
-      filterLesson: 'all',
-      editingQId: null,
-      qForm: {
-        lesson: 1,
-        type: 'mc',
-        content: '',
-        options: ['', '', '', ''],
-        correctMC: 0,
-        statements: ['', '', '', ''],
-        correctTF: [true, true, false, false],
-        explanation: '',
-      },
+    const INITIAL_QUESTIONS = [
+      // --- BÀI 1 ---
+      { id: 'b1_1', lesson: 1, type: 'mcq', question: 'Đầu thế kỉ XVII, ngành công nghiệp phát triển nhất ở nước Anh là', options: ['A. luyện kim.', 'B. máy hơi nước.', 'C. len, dạ.', 'D. chế tạo máy móc.'], answer: 2, verified: true, source: 'dapansu11.PDF.pdf (tr.1)' },
+      { id: 'b1_2', lesson: 1, type: 'mcq', question: 'Đẳng cấp thứ ba trong xã hội Pháp trước cách mạng gồm những lực lượng nào?', options: ['A. Tư sản, nông dân, bình dân thành thị.', 'B. Quý tộc, nông dân, tăng lữ, thợ thủ công.', 'C. Tăng lữ, quý tộc và tư sản, nông dân.', 'D. Vua, quan lại, tăng lữ, bình dân thành thị.'], answer: 0, verified: true, source: 'dapansu11.PDF.pdf (tr.1)' },
+      { id: 'b1_3', lesson: 1, type: 'mcq', question: 'Đến giữa thế kỉ XVIII, miền Bắc của 13 bang thuộc địa Anh ở Bắc Mĩ phổ biến phát triển', options: ['A. kinh tế đồn điền.', 'B. công trường thủ công.', 'C. dệt và làm gốm.', 'D. phường hội thủ công.'], answer: 1, verified: true, source: 'dapansu11.PDF.pdf (tr.1)' },
+      { id: 'b1_4', lesson: 1, type: 'mcq', question: 'Lãnh đạo của cuộc cách mạng tư sản Anh thế kỉ XVII là', options: ['A. tư sản và chủ nô.', 'B. tư sản và quý tộc mới.', 'C. tăng lữ và quý tộc.', 'D. chủ nô và quý tộc.'], answer: 1, verified: true, source: 'dapansu11.PDF.pdf (tr.1)' },
+      { id: 'b1_5', lesson: 1, type: 'mcq', question: 'Cách mạng tư sản Anh thế kỉ XVII đã', options: ['A. lật đổ chế độ thuộc địa nửa phong kiến.', 'B. thiết lập chế độ dân chủ cộng hòa ở Anh.', 'C. thiết lập chế độ quân chủ lập hiến ở Anh.', 'D. giành độc lập dân tộc từ tay thực dân Pháp.'], answer: 2, verified: true, source: 'dapansu11.PDF.pdf (tr.2)' },
+      { id: 'b1_tf1', lesson: 1, type: 'tf', question: 'Đọc đoạn tư liệu: “Các cuộc cách mạng tư sản đều giành thắng lợi, lật đổ chế độ phong kiến, thực dân và thiết lập chế độ tư bản chủ nghĩa...”', statements: [
+        { text: 'a. Mức độ thắng lợi của các cuộc cách mạng tư sản phụ thuộc vào điều kiện lịch sử của mỗi nước.', answer: true },
+        { text: 'b. Sau cuộc cách mạng tư sản thế kỉ XVII, nước Anh thiết lập chế độ Cộng hòa.', answer: false },
+        { text: 'c. Điểm chung của các cuộc cách mạng tư sản là thiết lập chế độ tư bản chủ nghĩa, mở đường cho kinh tế hàng hóa phát triển.', answer: true },
+        { text: 'd. Cách mạng tư sản Anh, Pháp, Mĩ thế kỉ XVII – XVIII đều lật đổ chế độ phong kiến, thiết lập chế độ quân chủ lập hiến.', answer: false }
+      ], verified: true, source: 'dapansu11.PDF.pdf (tr.3-4)' },
+
+      // --- BÀI 2 ---
+      { id: 'b2_1', lesson: 2, type: 'mcq', question: 'Đầu thế kỉ XIX, các nước Mĩ Latinh giành độc lập từ tay thực dân', options: ['A. Tây Ban Nha và Bồ Đào Nha.', 'B. Anh và đế quốc Mĩ.', 'C. Tây Ban Nha và Pháp.', 'D. Pháp và Đức.'], answer: 0, verified: true, source: 'dapansu11.PDF.pdf (tr.4)' },
+      { id: 'b2_2', lesson: 2, type: 'mcq', question: 'Chủ nghĩa tư bản hiện đại là thuật ngữ dùng để chỉ chủ nghĩa tư bản', options: ['A. trong giai đoạn tự do cạnh tranh.', 'B. bắt đầu chuyển sang giai đoạn độc quyền.', 'C. từ sau chiến tranh thế giới thứ II đến nay.', 'D. từ sau chiến tranh thế giới thứ I đến nay.'], answer: 2, verified: true, source: 'dapansu11.PDF.pdf (tr.4)' },
+      { id: 'b2_3', lesson: 2, type: 'mcq', question: 'Chủ nghĩa tư bản được xác lập đầu tiên trên thế giới ở', options: ['A. Châu Âu và Bắc Mĩ.', 'B. Tây Âu và Châu Á.', 'C. Bắc Mĩ và Nam Á.', 'D. Châu Á và Châu Phi.'], answer: 0, verified: true, source: 'dapansu11.PDF.pdf (tr.4)' },
+      { id: 'b2_4', lesson: 2, type: 'mcq', question: 'Đầu thế kỉ XX, quốc gia nào sau đây có hệ thống thuộc địa rộng lớn nhất?', options: ['A. Đức.', 'B. I-ta-li-a.', 'C. Nhật.', 'D. Anh.'], answer: 3, verified: true, source: 'dapansu11.PDF.pdf (tr.5)' },
+      { id: 'b2_5', lesson: 2, type: 'mcq', question: 'Ở châu Á, cuối thế kỉ XIX, những quốc gia nào sau khi tiến hành cải cách, duy tân đã đưa đất nước theo con đường tư bản chủ nghĩa?', options: ['A. Nhật Bản và Xiêm.', 'B. Nhật Bản và Trung Quốc.', 'C. Xiêm và Việt Nam.', 'D. Xiêm và Ấn Độ.'], answer: 0, verified: true, source: 'dapansu11.PDF.pdf (tr.6)' },
+      { id: 'b2_tf1', lesson: 2, type: 'tf', question: 'Đọc đoạn tư liệu về bức tranh biếm họa “Người khổng lồ Rốt-đơ” (SGK Lịch sử 11, Bộ Cánh diều, tr.15):', statements: [
+        { text: 'a. Đoạn tư liệu trên phản ánh quá trình giành giật thuộc địa giữa hai đế quốc Anh và Pháp.', answer: false },
+        { text: 'b. Cuối thế kỉ XIX đầu thế kỉ XX, Anh là nước có hệ thống thuộc địa rộng lớn nhất thế giới.', answer: true },
+        { text: 'c. Khu vực châu Phi là thuộc địa duy nhất của thực dân Anh.', answer: false },
+        { text: 'd. Bức tranh biếm họa phản ánh quá trình đầu hàng của các nước châu Phi trước thực dân Anh.', answer: false }
+      ], verified: true, source: 'dapansu11.PDF.pdf (tr.8)' },
+
+      // --- BÀI 3 ---
+      { id: 'b3_1', lesson: 3, type: 'mcq', question: 'Sau cách mạng tháng Hai năm 1917, giai cấp tư sản ở nước Nga đã thành lập', options: ['A. Chính phủ tư sản lâm thời.', 'B. Chính phủ dân tộc dân chủ.', 'C. Chính quyền Xô viết.', 'D. Chính phủ dân chủ cộng hòa.'], answer: 0, verified: true, source: 'dapansu11.PDF.pdf (tr.8-9)' },
+      { id: 'b3_2', lesson: 3, type: 'mcq', question: 'Lãnh đạo cách mạng tháng Mười Nga năm 1917 là', options: ['A. Các Mác.', 'B. Ănghen.', 'C. Xtalin.', 'D. Lênin.'], answer: 3, verified: true, source: 'dapansu11.PDF.pdf (tr.9)' },
+      { id: 'b3_3', lesson: 3, type: 'mcq', question: 'Khi mới thành lập, Liên bang Cộng hòa xã hội chủ nghĩa Xô viết gồm 4 nước Cộng hòa là', options: ['A. Nga, U-crai-na, Bê-lô-rút-xi-a và Ngoại Cáp-ca-dơ.', 'B. Nga, Hung-ga-ri, Bê-lô-rút-xi-a và Ngoại Cáp-ca-dơ.', 'C. Nga, Hung-ga-ri, Bun-ga-ri và Ngoại Cáp-ca-dơ.', 'D. Liên Xô, Hung-ga-ri, Bun-ga-ri và Ngoại Cáp-ca-dơ.'], answer: 0, verified: true, source: 'dapansu11.PDF.pdf (tr.11)' },
+      { id: 'b3_4', lesson: 3, type: 'mcq', question: 'Năm 1924, Hiến pháp đầu tiên của Liên Xô đã', options: ['A. hoàn thành quá trình thành lập nhà nước Liên Xô.', 'B. kết thúc cuộc chiến tranh bảo vệ tổ quốc.', 'C. giải quyết yêu cầu hòa bình cho nhân dân.', 'D. giải quyết vấn đề ruộng đất cho nông dân.'], answer: 0, verified: true, source: 'dapansu11.PDF.pdf (tr.9)' },
+      { id: 'b3_tf1', lesson: 3, type: 'tf', question: 'Đọc đoạn tư liệu về bối cảnh thành lập Liên bang CHXHCN Xô viết năm 1922 (SGK Cánh diều, tr.21):', statements: [
+        { text: 'a. Liên bang Xô viết được thành lập năm 1922 trong bối cảnh kinh tế các nước có sự phát triển đồng đều.', answer: false },
+        { text: 'b. Một trong những nguyên nhân thành lập Liên bang là nhu cầu hợp tác, giúp đỡ nhau cùng phát triển.', answer: true },
+        { text: 'c. Trước khi thành lập Liên bang, các nước cộng hòa Xô viết đã thống nhất hoàn toàn các chính sách.', answer: false },
+        { text: 'd. Năm 1922, kinh tế nước Nga phát triển nhờ thực hiện Chính sách Kinh tế mới do Lê-nin đề xướng.', answer: true }
+      ], verified: true, source: 'dapansu11.PDF.pdf (tr.11-12)' },
+
+      // --- BÀI 4 ---
+      { id: 'b4_1', lesson: 4, type: 'mcq', question: 'Quốc gia nào sau đây ở Mĩ La-tinh chọn con đường phát triển lên chủ nghĩa xã hội?', options: ['A. Cuba.', 'B. Braxin.', 'C. Áchentina.', 'D. Mêhicô.'], answer: 0, verified: true, source: 'dapansu11.PDF.pdf (tr.12)' },
+      { id: 'b4_2', lesson: 4, type: 'mcq', question: 'Tháng 12-1975, nhà nước nào sau đây được thành lập và đi lên xây dựng chủ nghĩa xã hội?', options: ['A. CHND Trung Hoa.', 'B. Cộng hòa Inđônêxia.', 'C. CHDCND Lào.', 'D. CHND Campuchia.'], answer: 2, verified: true, source: 'dapansu11.PDF.pdf (tr.13)' },
+      { id: 'b4_3', lesson: 4, type: 'mcq', question: 'Trong công cuộc cải cách, mở cửa (12/1978), Trung Quốc xác định lấy phát triển lĩnh vực nào làm trung tâm?', options: ['A. kinh tế.', 'B. chính trị.', 'C. quân sự.', 'D. văn hóa.'], answer: 0, verified: true, source: 'dapansu11.PDF.pdf (tr.13)' },
+      { id: 'b4_4', lesson: 4, type: 'mcq', question: 'Năm 1999, Trung Quốc đã thu hồi chủ quyền đối với vùng lãnh thổ nào sau đây?', options: ['A. Ma Cao.', 'B. Thượng Hải.', 'C. Đài Loan.', 'D. Hồng Kông.'], answer: 0, verified: true, source: 'dapansu11.PDF.pdf (tr.15)' },
+      { id: 'b4_tf1', lesson: 4, type: 'tf', question: 'Đọc đoạn tư liệu về hệ thống xã hội chủ nghĩa sau năm 1991 (SGK Cánh diều, tr.26):', statements: [
+        { text: 'a. Từ năm 1991 đến nay, hệ thống xã hội chủ nghĩa trên thế giới không còn tồn tại nữa.', answer: true },
+        { text: 'b. Năm 1991, chế độ xã hội chủ nghĩa ở Liên Xô và các nước Đông Âu bị sụp đổ.', answer: true },
+        { text: 'c. Hiện nay, Trung Quốc, Việt Nam, Lào, Campuchia vẫn kiên định con đường xã hội chủ nghĩa.', answer: false },
+        { text: 'd. Sự sụp đổ ở Liên Xô và Đông Âu cho thấy sai lầm trong học thuyết Mác – Lênin.', answer: false }
+      ], verified: true, source: 'dapansu11.PDF.pdf (tr.15-16)' },
+
+      // --- BÀI 5 ---
+      { id: 'b5_1', lesson: 5, type: 'mcq', question: 'Từ thế kỉ XVI, các nước phương Tây bắt đầu xâm nhập vào khu vực Đông Nam Á thông qua hoạt động', options: ['A. buôn bán và truyền giáo.', 'B. đầu tư phát triển kinh tế.', 'C. mở rộng giao lưu văn hóa.', 'D. xây dựng cơ sở hạ tầng.'], answer: 0, verified: true, source: 'dapansu11.PDF.pdf (tr.16)' },
+      { id: 'b5_2', lesson: 5, type: 'mcq', question: 'Giữa thế kỉ XVI, Phi-líp-pin bị thực dân phương Tây nào xâm lược và thống trị?', options: ['A. Anh.', 'B. Pháp.', 'C. Hà Lan.', 'D. Tây Ban Nha.'], answer: 3, verified: true, source: 'dapansu11.PDF.pdf (tr.16)' },
+      { id: 'b5_3', lesson: 5, type: 'mcq', question: 'Công cuộc cải cách toàn diện ở nước Xiêm cuối thế kỉ XIX chủ yếu được tiến hành dưới thời trị vì của vua', options: ['A. Rama V.', 'B. Nô-rô-đôm.', 'C. Minh Trị.', 'D. Quang Tự.'], answer: 0, verified: true, source: 'dapansu11.PDF.pdf (tr.17)' },
+      { id: 'b5_4', lesson: 5, type: 'mcq', question: 'Vùng đất đầu tiên ở Đông Nam Á bị thực dân phương Tây xâm lược là', options: ['A. bán đảo Sơn Trà – Đà Nẵng.', 'B. Ma-lắc-ca (Ma-lai-xi-a).', 'C. Tiểu quốc Kê-đa.', 'D. Thương cảng Xin-ga-po.'], answer: 1, verified: true, source: 'dapansu11.PDF.pdf (tr.19)' },
+      { id: 'b5_tf1', lesson: 5, type: 'tf', question: 'Đọc đoạn tư liệu trích Tuyên ngôn Độc lập (Hồ Chí Minh, Toàn tập, tập 4):', statements: [
+        { text: 'a. Đoạn trích tập trung tố cáo tội ác của phát xít Nhật trong quá trình thống trị Việt Nam.', answer: false },
+        { text: 'b. Tội ác của thực dân thể hiện toàn diện trên các lĩnh vực chính trị, kinh tế, văn hóa, giáo dục.', answer: true },
+        { text: 'c. Một trong những chính sách cai trị được nhắc đến là chính sách “chia để trị”.', answer: true },
+        { text: 'd. “Ràng buộc dư luận”, “ngu dân”, “dùng thuốc phiện” là chính sách trên lĩnh vực chính trị.', answer: false }
+      ], verified: true, source: 'dapansu11.PDF.pdf (tr.20-21)' },
+
+      // --- BÀI 6 ---
+      { id: 'b6_1', lesson: 6, type: 'mcq', question: 'Từ thế kỉ XVI đến thế kỉ XIX, nhân dân In-đô-nê-xi-a đấu tranh chống lại thực dân nào sau đây?', options: ['A. Hà Lan.', 'B. Tây Ban Nha.', 'C. Anh.', 'D. Pháp.'], answer: 0, verified: true, source: 'dapansu11.PDF.pdf (tr.21)' },
+      { id: 'b6_2', lesson: 6, type: 'mcq', question: 'Năm 1945, quốc gia giành độc lập sớm nhất ở Đông Nam Á là', options: ['A. Inđônêxia.', 'B. Lào.', 'C. Campuchia.', 'D. Việt Nam.'], answer: 0, verified: true, source: 'dapansu11.PDF.pdf (tr.22)' },
+      { id: 'b6_3', lesson: 6, type: 'mcq', question: 'Các thành viên sáng lập tổ chức ASEAN (1967) gồm', options: ['A. Inđônêxia, Malaixia, Xingapo, Thái Lan, Brunây.', 'B. Inđônêxia, Malaixia, Xingapo, Thái Lan, Philippin.', 'C. Inđônêxia, Malaixia, Xingapo, Thái Lan, Việt Nam.', 'D. Inđônêxia, Malaixia, Xingapo, Thái Lan, Mianma.'], answer: 1, verified: true, source: 'dapansu11.PDF.pdf (tr.24)' },
+      { id: 'b6_4', lesson: 6, type: 'mcq', question: 'Sau khi tuyên bố độc lập (1984), Brunây đặc biệt chú trọng phát triển ngành kinh tế nào sau đây?', options: ['A. Chế biến dầu mỏ.', 'B. Nông nghiệp.', 'C. Điện hạt nhân.', 'D. Công nghiệp vũ trụ.'], answer: 0, verified: true, source: 'dapansu11.PDF.pdf (tr.23)' },
+      { id: 'b6_tf1', lesson: 6, type: 'tf', question: 'Đọc đoạn tư liệu về công cuộc Đổi mới ở Việt Nam và Lào (SGK Cánh diều, tr.40):', statements: [
+        { text: 'a. Đoạn trích cung cấp thông tin về thành tựu kinh tế của Việt Nam và Lào từ khi đổi mới.', answer: true },
+        { text: 'b. Cả hai nước Việt Nam và Lào đều tiến hành công cuộc đổi mới từ năm 1986.', answer: true },
+        { text: 'c. Công cuộc Đổi mới đưa Việt Nam trở thành nền kinh tế đứng thứ tư châu Á.', answer: false },
+        { text: 'd. Tốc độ tăng trưởng GDP của Lào (2016–2020) cao hơn Việt Nam (1991–2000).', answer: false }
+      ], verified: true, source: 'dapansu11.PDF.pdf (tr.26)' },
+
+      // --- BÀI 7 ---
+      { id: 'b7_1', lesson: 7, type: 'mcq', question: 'Trận quyết chiến chiến lược trong cuộc kháng chiến chống quân xâm lược Nam Hán năm 938 diễn ra tại', options: ['A. sông Bạch Đằng.', 'B. sông Như Nguyệt.', 'C. bến Đông Bộ Đầu.', 'D. cửa ải Hàm Tử.'], answer: 0, verified: true, source: 'dapansu11.PDF.pdf (tr.27)' },
+      { id: 'b7_2', lesson: 7, type: 'mcq', question: 'Trận quyết chiến chiến lược trong cuộc kháng chiến chống quân xâm lược Tống thời Lý diễn ra tại', options: ['A. sông Bạch Đằng.', 'B. sông Như Nguyệt.', 'C. đồn Ngọc Hồi - Đống Đa.', 'D. bến Đông Bộ Đầu.'], answer: 1, verified: true, source: 'dapansu11.PDF.pdf (tr.28)' },
+      { id: 'b7_3', lesson: 7, type: 'mcq', question: 'Lãnh đạo cuộc kháng chiến chống quân Tống xâm lược năm 981 là', options: ['A. Lý Thường Kiệt.', 'B. Lê Hoàn.', 'C. Ngô Quyền.', 'D. Trần Quốc Tuấn.'], answer: 1, verified: true, source: 'dapansu11.PDF.pdf (tr.28)' },
+      { id: 'b7_4', lesson: 7, type: 'mcq', question: 'Một trong những nghệ thuật quân sự tiêu biểu của cuộc kháng chiến chống Tống thời Lý (1075–1077) là', options: ['A. vườn không nhà trống.', 'B. chớp thời cơ.', 'C. đóng cọc trên sông.', 'D. tiên phát chế nhân.'], answer: 3, verified: true, source: 'dapansu11.PDF.pdf (tr.30)' },
+      { id: 'b7_tf1', lesson: 7, type: 'tf', question: 'Nhận định về nguyên nhân thắng lợi/thất bại của các cuộc kháng chiến bảo vệ Tổ quốc:', statements: [
+        { text: 'a. Nguyên nhân khách quan đóng vai trò quyết định thành công hay thất bại của một cuộc kháng chiến.', answer: false },
+        { text: 'b. Sự lãnh đạo và công tác chuẩn bị đóng vai trò quyết định trong các nguyên nhân chủ quan.', answer: true },
+        { text: 'c. Kẻ thù xâm lược Việt Nam trong lịch sử đến từ nhiều hướng nhưng chủ yếu là phương Bắc.', answer: true },
+        { text: 'd. Bài học từ thất bại của Âu Lạc là không được chủ quan, cần phòng bị từ sớm, từ xa.', answer: true }
+      ], verified: true, source: 'dapansu11.PDF.pdf (tr.31)' },
+
+      // --- BÀI 8 ---
+      { id: 'b8_1', lesson: 8, type: 'mcq', question: 'Cuộc khởi nghĩa đầu tiên của nhân dân Âu Lạc chống lại ách đô hộ của phong kiến phương Bắc là', options: ['A. khởi nghĩa Bà Triệu.', 'B. khởi nghĩa Lý Bí.', 'C. khởi nghĩa Hai Bà Trưng.', 'D. khởi nghĩa Phùng Hưng.'], answer: 2, verified: true, source: 'dapansu11.PDF.pdf (tr.32)' },
+      { id: 'b8_2', lesson: 8, type: 'mcq', question: 'Năm 544, khởi nghĩa của Lí Bí thắng lợi đã thành lập ra nhà nước', options: ['A. Vạn Xuân.', 'B. Đại Ngu.', 'C. Đại Việt.', 'D. Đại Cồ Việt.'], answer: 0, verified: true, source: 'dapansu11.PDF.pdf (tr.33)' },
+      { id: 'b8_3', lesson: 8, type: 'mcq', question: 'Cuộc khởi nghĩa Lam Sơn (1418–1427) kết thúc thắng lợi được đánh dấu bằng sự kiện nào sau đây?', options: ['A. Hội thề ở Lũng Nhai.', 'B. Hội thề Đông Quan.', 'C. Chiến thắng Tốt Động - Chúc Động.', 'D. Chiến thắng Ngọc Hồi - Đống Đa.'], answer: 1, verified: true, source: 'dapansu11.PDF.pdf (tr.36)' },
+      { id: 'b8_4', lesson: 8, type: 'mcq', question: 'Lãnh đạo phong trào nông dân Tây Sơn cuối thế kỉ XVIII là', options: ['A. Nguyễn Nhạc, Nguyễn Huệ, Nguyễn Ánh.', 'B. Nguyễn Lữ, Nguyễn Ánh, Nguyễn Huệ.', 'C. Nguyễn Nhạc, Nguyễn Huệ, Nguyễn Lữ.', 'D. Nguyễn Trãi, Nguyễn Huệ, Nguyễn Ánh.'], answer: 2, verified: true, source: 'dapansu11.PDF.pdf (tr.32)' },
+
+      // --- BÀI 9 ---
+      { id: 'b9_1', lesson: 9, type: 'mcq', question: 'Năm 1400, Hồ Quý Ly buộc vua Trần nhường ngôi và lập ra triều đại', options: ['A. nhà Lê sơ.', 'B. nhà Nguyễn.', 'C. nhà Hồ.', 'D. nhà Lý.'], answer: 2, verified: true, source: 'dapansu11.PDF.pdf (tr.37)' },
+      { id: 'b9_2', lesson: 9, type: 'mcq', question: 'Trong cải cách về văn hóa, Hồ Quý Ly khuyến khích và đề cao chữ viết nào sau đây?', options: ['A. Chữ Nôm.', 'B. Chữ Hán.', 'C. Chữ Latinh.', 'D. Chữ Quốc ngữ.'], answer: 0, verified: true, source: 'dapansu11.PDF.pdf (tr.38)' },
+      { id: 'b9_3', lesson: 9, type: 'mcq', question: 'Một trong những công trình kiến trúc cuối thế kỉ XIV bằng đá độc đáo được UNESCO ghi danh là', options: ['A. Lũy Trường Dực.', 'B. Lũy Bán Bích.', 'C. Thành Nhà Hồ.', 'D. Kinh thành Huế.'], answer: 2, verified: true, source: 'dapansu11.PDF.pdf (tr.39)' },
+      { id: 'b9_tf1', lesson: 9, type: 'tf', question: 'Đọc đoạn tư liệu về tiền giấy “Thông bảo hội sao” của Hồ Quý Ly (Phan Huy Chú):', statements: [
+        { text: 'a. Tiền giấy “Thông bảo hội sao” do Hồ Quý Ly ban hành dễ bị làm giả và khó cất giữ.', answer: true },
+        { text: 'b. Việc dùng tiền giấy thay tiền đồng không ảnh hưởng đến kinh tế hàng hóa lúc bấy giờ.', answer: false },
+        { text: 'c. Đoạn trích phê phán việc thay tiền đồng bằng tiền giấy của Hồ Quý Ly.', answer: true },
+        { text: 'd. Một nhược điểm của tiền giấy lúc bấy giờ là dễ bị làm giả.', answer: true }
+      ], verified: true, source: 'dapansu11.PDF.pdf (tr.41)' },
+
+      // --- BÀI 10 ---
+      { id: 'b10_1', lesson: 10, type: 'mcq', question: 'Để quản lý đất nước, vua Lê Thánh Tông đã cho ban hành bộ luật nào sau đây?', options: ['A. Hình thư.', 'B. Quốc triều hình luật.', 'C. Hình luật.', 'D. Hoàng Việt luật lệ.'], answer: 1, verified: true, source: 'dapansu11.PDF.pdf (tr.42)' },
+      { id: 'b10_2', lesson: 10, type: 'mcq', question: 'Trong lĩnh vực văn hóa, Lê Thánh Tông đặc biệt đề cao hệ tư tưởng', options: ['A. Phật giáo.', 'B. Đạo giáo.', 'C. Nho giáo.', 'D. Thiên chúa giáo.'], answer: 2, verified: true, source: 'dapansu11.PDF.pdf (tr.42)' },
+      { id: 'b10_3', lesson: 10, type: 'mcq', question: 'Năm 1471, vua Lê Thánh Tông cho lập thêm đạo thừa tuyên thứ 13 có tên gọi là', options: ['A. Hà Nội.', 'B. Phú Xuân.', 'C. Quảng Nam.', 'D. Tây Đô.'], answer: 2, verified: true, source: 'dapansu11.PDF.pdf (tr.42)' },
+
+      // --- BÀI 11 ---
+      { id: 'b11_1', lesson: 11, type: 'mcq', question: 'Cuộc cải cách hành chính lớn nhất của vương triều Nguyễn được tiến hành dưới thời vua', options: ['A. Gia Long.', 'B. Minh Mạng.', 'C. Tự Đức.', 'D. Thiệu Trị.'], answer: 1, verified: true, source: 'dapansu11.PDF.pdf (tr.46)' },
+      { id: 'b11_2', lesson: 11, type: 'mcq', question: 'Ở địa phương, vua Minh Mạng đã chia cả nước thành', options: ['A. 30 tỉnh và 1 phủ Thừa Thiên.', 'B. Bắc Thành, Gia Định thành.', 'C. 13 đạo thừa tuyên.', 'D. các lộ, trấn, phủ.'], answer: 0, verified: true, source: 'dapansu11.PDF.pdf (tr.47)' },
+      { id: 'b11_3', lesson: 11, type: 'mcq', question: 'Trong bộ máy chính quyền trung ương thời Minh Mạng, Cơ mật viện có vai trò tư vấn cho nhà vua về', options: ['A. văn hóa.', 'B. quân sự.', 'C. giáo dục.', 'D. luật pháp.'], answer: 1, verified: true, source: 'dapansu11.PDF.pdf (tr.47)' },
+
+      // --- BÀI 12 ---
+      { id: 'b12_1', lesson: 12, type: 'mcq', question: 'Biển Đông là vùng biển thuộc', options: ['A. Ấn Độ Dương.', 'B. Thái Bình Dương.', 'C. Đại Tây Dương.', 'D. Địa Trung Hải.'], answer: 1, verified: true, source: 'dapansu11.PDF.pdf (tr.50)' },
+      { id: 'b12_2', lesson: 12, type: 'mcq', question: 'Hiện nay, quần đảo Hoàng Sa trực thuộc quyền quản lý hành chính của', options: ['A. thành phố Đà Nẵng.', 'B. tỉnh Bà Rịa – Vũng Tàu.', 'C. tỉnh Cà Mau.', 'D. tỉnh Khánh Hòa.'], answer: 0, verified: true, source: 'dapansu11.PDF.pdf (tr.52)' },
+      { id: 'b12_3', lesson: 12, type: 'mcq', question: 'Hiện nay, quần đảo Trường Sa trực thuộc quyền quản lý hành chính của', options: ['A. thành phố Đà Nẵng.', 'B. tỉnh Kiên Giang.', 'C. tỉnh Khánh Hòa.', 'D. tỉnh Nghệ An.'], answer: 2, verified: true, source: 'dapansu11.PDF.pdf (tr.52)' },
+      { id: 'b12_tf1', lesson: 12, type: 'tf', question: 'Đọc đoạn tư liệu về tên gọi Biển Đông (SGK Chân trời sáng tạo, tr.77):', statements: [
+        { text: 'a. Biển Đông có nhiều tên gọi khác nhau tùy theo cách gọi của từng quốc gia.', answer: true },
+        { text: 'b. Tổ chức Thủy đạc quốc tế gọi là South China Sea vì Trung Quốc có diện tích lớn nhất ven biển.', answer: true },
+        { text: 'c. Theo Tổ chức Thủy đạc quốc tế, Biển Đông thuộc chủ quyền duy nhất của Trung Quốc.', answer: false },
+        { text: 'd. Việt Nam gọi là Biển Đông (phía đông), Phi-líp-pin gọi là Biển Tây (phía tây).', answer: true }
+      ], verified: true, source: 'dapansu11.PDF.pdf (tr.53)' },
+
+      // --- BÀI 13 ---
+      { id: 'b13_1', lesson: 13, type: 'mcq', question: 'Khu vực nào của Việt Nam không giáp với Biển Đông?', options: ['A. Tây Bắc.', 'B. Đông Bắc.', 'C. Tây Nam.', 'D. Đông Nam.'], answer: 0, verified: true, source: 'dapansu11.PDF.pdf (tr.54)' },
+      { id: 'b13_2', lesson: 13, type: 'mcq', question: 'Từ thế kỉ XVII đến thế kỉ XIX, tổ chức nào có nhiệm vụ khai thác sản vật, thực thi chủ quyền tại Hoàng Sa và Trường Sa?', options: ['A. Đội Hoàng Sa, Bắc Hải.', 'B. Đội Trường Sa, Bắc Hải.', 'C. Đội Hoàng Sa, Trường Sa.', 'D. Đội Nam Hải, Đông Hải.'], answer: 0, verified: true, source: 'dapansu11.PDF.pdf (tr.55)' },
+      { id: 'b13_3', lesson: 13, type: 'mcq', question: 'Chủ trương nhất quán của Việt Nam trong việc giải quyết các tranh chấp ở Biển Đông hiện nay là', options: ['A. đấu tranh hòa bình.', 'B. bạo lực cách mạng.', 'C. chiến tranh cách mạng.', 'D. bãi công, bãi khóa.'], answer: 0, verified: true, source: 'dapansu11.PDF.pdf (tr.56)' }
+    ];
+
+    // =========================================================================
+    // 3. QUẢN LÝ TRẠNG THÁI & LƯU TRỮ (LOCALSTORAGE)
+    // =========================================================================
+    const STORE_KEY = 'ls11_arena_v1';
+    const defaultState = {
+      darkMode: false,
+      user: null, // { id, name, email, avatar, role, rankIdx, stars, tinhTu, history: [], bestScore: 0, completedExams: 0, usedQIds: { z1: [], z2: [] }, round: { z1: 1, z2: 1 }, examCode: { z1: 1, z2: 1 } }
+      questions: INITIAL_QUESTIONS,
+      leaderboard: [
+        { name: 'Hoàng Long', avatar: 'HL', rankIdx: 5, stars: 8, tinhTu: 40, bestScore: 10 },
+        { name: 'Minh Anh', avatar: 'MA', rankIdx: 4, stars: 6, tinhTu: 80, bestScore: 9.5 },
+        { name: 'Tuấn Kiệt', avatar: 'TK', rankIdx: 3, stars: 4, tinhTu: 20, bestScore: 8.7 },
+        { name: 'Gia Hân', avatar: 'GH', rankIdx: 2, stars: 7, tinhTu: 50, bestScore: 8.0 }
+      ],
+      aiLogs: { imagesProcessed: 0, duplicatesRemoved: 0 },
+      geminiApiKey: ''
     };
 
-    let timerInterval = null;
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(defaultState), ...parsed };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
 
-    function saveData() {
-      localStorage.setItem(LS_KEYS.theme, state.darkMode ? 'dark' : 'light');
-      if (state.currentUid) localStorage.setItem(LS_KEYS.currentUid, state.currentUid);
-      else localStorage.removeItem(LS_KEYS.currentUid);
-      localStorage.setItem(LS_KEYS.users, JSON.stringify(state.users));
-      localStorage.setItem(LS_KEYS.questions, JSON.stringify(state.questions));
-      localStorage.setItem(LS_KEYS.history, JSON.stringify(state.history));
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    let state = loadState();
+    let currentView = state.user ? (state.user.name ? 'home' : 'setup-name') : 'login';
+    let quiz = null; // { zone, codeLabel, questions, answers, timeLeft, timerId, submitted, result }
+    let adminTab = 'ai';
+    let toastMsg = null;
+
+    function showToast(msg, type = 'info') {
+      toastMsg = { msg, type };
+      render();
+      setTimeout(() => { toastMsg = null; render(); }, 3200);
     }
 
     function applyTheme() {
-      if (state.darkMode) document.documentElement.classList.add('dark');
-      else document.documentElement.classList.remove('dark');
+      document.documentElement.classList.toggle('dark', !!state.darkMode);
     }
-
-    function getCurrentProfile() {
-      if (!state.currentUid) return null;
-      return state.users.find((u) => u.uid === state.currentUid) || null;
-    }
+    applyTheme();
 
     // =========================================================================
-    // 3. TIỆN ÍCH: THÔNG BÁO, MODAL, ĐỊNH DẠNG THỜI GIAN, TRỘN MẢNG
+    // 4. THUẬT TOÁN TẠO ĐỀ THI 15 CÂU (XOAY VÒNG, ĐỦ BÀI, 1–3 CÂU ĐÚNG/SAI)
     // =========================================================================
-    function showToast(msg, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      const bg = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-indigo-600';
-      el.className = `px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white flex items-center gap-2 ${bg} transition-all duration-300`;
-      el.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(msg)}</span>`;
-      container.appendChild(el);
-      lucide.createIcons();
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 300);
-      }, 3200);
-    }
-
-    function showConfirm(title, message, confirmText, onConfirm) {
-      const container = document.getElementById('modal-container');
-      container.innerHTML = `
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div class="w-full max-w-md rounded-2xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl">
-            <h3 class="text-lg font-bold">${escapeHtml(title)}</h3>
-            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">${escapeHtml(message)}</p>
-            <div class="mt-6 flex justify-end gap-3">
-              <button id="modal-cancel" class="px-4 py-2 rounded-xl text-sm font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Hủy</button>
-              <button id="modal-ok" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">${escapeHtml(confirmText)}</button>
-            </div>
-          </div>
-        </div>
-      `;
-      document.getElementById('modal-cancel').onclick = () => (container.innerHTML = '');
-      document.getElementById('modal-ok').onclick = () => {
-        container.innerHTML = '';
-        onConfirm();
-      };
-    }
-
-    function showPublicProfile(uid) {
-      const u = state.users.find((x) => x.uid === uid);
-      if (!u) return;
-      const r = RANKS[u.rankIndex || 0];
-      const container = document.getElementById('modal-container');
-      container.innerHTML = `
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div class="w-full max-w-sm rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl relative">
-            <button id="modal-close" class="absolute top-4 right-4 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
-              <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-            <div class="flex flex-col items-center text-center">
-              <div class="w-20 h-20 rounded-full border-4 border-indigo-500 shadow-lg bg-indigo-100 dark:bg-indigo-900 flex items-center justify-center text-2xl font-bold text-indigo-600">
-                ${escapeHtml((u.displayName || 'U').charAt(0).toUpperCase())}
-              </div>
-              <h3 class="mt-3 text-xl font-bold">${escapeHtml(u.displayName || '')}</h3>
-              <span class="mt-1 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${r.bg} ${r.color} ${r.border}">
-                ${r.badge} ${r.name}
-              </span>
-              <div class="mt-5 grid grid-cols-2 gap-3 w-full text-left">
-                <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800">
-                  <p class="text-xs text-slate-500">Số Sao</p>
-                  <p class="text-lg font-bold text-amber-500">${u.stars || 0} ⭐</p>
-                </div>
-                <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800">
-                  <p class="text-xs text-slate-500">Tinh Tú</p>
-                  <p class="text-lg font-bold text-purple-500">${u.tinhTu || 0} ✨</p>
-                </div>
-                <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800">
-                  <p class="text-xs text-slate-500">Điểm cao nhất</p>
-                  <p class="text-lg font-bold text-emerald-500">${u.bestScore || 0}</p>
-                </div>
-                <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800">
-                  <p class="text-xs text-slate-500">Đã làm</p>
-                  <p class="text-lg font-bold text-indigo-500">${u.totalExams || 0} đề</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-      lucide.createIcons();
-      document.getElementById('modal-close').onclick = () => (container.innerHTML = '');
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function shuffleArray(arr) {
+    function shuffle(arr) {
       const a = [...arr];
       for (let i = a.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [a[i], a[j]] = [a[j], a[i]];
       }
       return a;
+    }
+
+    function generateExam(zone) {
+      const lessons = zone === 'z1' ? [1,2,3,4,5,6] : [7,8,9,10,11,12,13];
+      const pool = state.questions.filter(q => q.verified && lessons.includes(q.lesson));
+      const usedSet = new Set(state.user.usedQIds?.[zone] || []);
+
+      // Ưu tiên câu chưa xuất hiện
+      const pickBest = (candidates) => {
+        const unused = candidates.filter(c => !usedSet.has(c.id));
+        const src = unused.length > 0 ? unused : candidates;
+        return shuffle(src)[0];
+      };
+
+      const selected = [];
+      const selectedIds = new Set();
+
+      // Bước 1: Đảm bảo mỗi bài trong nhóm có ít nhất 1 câu
+      for (const l of lessons) {
+        const lessonQs = pool.filter(q => q.lesson === l && !selectedIds.has(q.id));
+        if (lessonQs.length > 0) {
+          const picked = pickBest(lessonQs);
+          selected.push(picked);
+          selectedIds.add(picked.id);
+        }
+      }
+
+      // Bước 2: Đảm bảo có từ 1 đến 3 câu Đúng/Sai
+      const currentTfCount = selected.filter(q => q.type === 'tf').length;
+      const targetTf = Math.min(3, Math.max(1, pool.filter(q => q.type === 'tf').length));
+      if (currentTfCount < targetTf) {
+        const tfPool = shuffle(pool.filter(q => q.type === 'tf' && !selectedIds.has(q.id)));
+        for (const q of tfPool) {
+          if (selected.filter(x => x.type === 'tf').length >= targetTf || selected.length >= 15) break;
+          selected.push(q);
+          selectedIds.add(q.id);
+        }
+      }
+
+      // Bước 3: Bổ sung cho đủ 15 câu (ưu tiên câu chưa dùng)
+      const remainingPool = shuffle(pool.filter(q => !selectedIds.has(q.id)));
+      remainingPool.sort((a, b) => (usedSet.has(a.id) ? 1 : 0) - (usedSet.has(b.id) ? 1 : 0));
+      for (const q of remainingPool) {
+        if (selected.length >= 15) break;
+        selected.push(q);
+        selectedIds.add(q.id);
+      }
+
+      // Nếu ngân hàng < 15 câu, lấy lặp lại ngẫu nhiên để đủ 15 câu hiển thị
+      while (selected.length < 15 && pool.length > 0) {
+        selected.push(pool[Math.floor(Math.random() * pool.length)]);
+      }
+
+      const round = state.user.round?.[zone] || 1;
+      const code = state.user.examCode?.[zone] || 1;
+      const codeLabel = `Vòng ${round} - Mã đề ${String(code).padStart(2, '0')}`;
+
+      if (quiz?.timerId) clearInterval(quiz.timerId);
+      quiz = {
+        zone,
+        codeLabel,
+        questions: shuffle(selected),
+        answers: {}, // { index: number | { 0: bool, 1: bool, 2: bool, 3: bool } }
+        currentIndex: 0,
+        timeLeft: 15 * 60, // 15 phút
+        timerId: null,
+        submitted: false,
+        result: null
+      };
+
+      quiz.timerId = setInterval(() => {
+        if (!quiz || quiz.submitted) return;
+        quiz.timeLeft--;
+        if (quiz.timeLeft <= 0) {
+          submitQuiz();
+        } else {
+          const el = document.getElementById('quiz-timer');
+          if (el) el.textContent = formatTime(quiz.timeLeft);
+        }
+      }, 1000);
+
+      currentView = 'quiz';
+      render();
     }
 
     function formatTime(sec) {
@@ -222,829 +357,696 @@
     }
 
     // =========================================================================
-    // 4. THUẬT TOÁN TÍNH RANK / SAO / TINH TÚ & TẠO MÃ ĐỀ XOAY VÒNG
+    // 5. CHẤM ĐIỂM, TÍNH SAO, TINH TÚ & LÊN RANK
     // =========================================================================
-    function calculateReward(score, wrongCount, currentRankIndex, currentStars, currentTinhTu) {
-      let starDelta = 0;
-      let tinhTuBonus = 0;
-
-      if (score < 5) starDelta = -5;
-      else if (score < 6) starDelta = 1;
-      else if (score < 7) { starDelta = 2; tinhTuBonus = 50; }
-      else if (score < 8) { starDelta = 3; tinhTuBonus = 50; }
-      else if (score < 9) { starDelta = 4; tinhTuBonus = 50; }
-      else if (score < 10) starDelta = 4;
-      else starDelta = 5;
-
-      const wrongPenaltyTinhTu = wrongCount * 20;
-      let newStars = Math.max(0, currentStars + starDelta);
-      let newTinhTu = Math.max(0, currentTinhTu + tinhTuBonus - wrongPenaltyTinhTu);
-
-      const convertedStars = Math.floor(newTinhTu / 100);
-      if (convertedStars > 0) {
-        newStars += convertedStars;
-        newTinhTu = newTinhTu % 100;
-      }
-
-      let newRankIndex = currentRankIndex;
-      let rankUps = 0;
-      while (newStars >= 10 && newRankIndex < 5) {
-        newStars -= 10;
-        newRankIndex += 1;
-        rankUps += 1;
-      }
-
-      return { starDelta, tinhTuBonus, wrongPenaltyTinhTu, convertedStars, rankUps, newRankIndex, newStars, newTinhTu };
-    }
-
-    function buildExamPackForArea(areaKey, allQuestions, roundNumber = 1) {
-      const config = AREA_CONFIG[areaKey];
-      const lessons = config.lessons;
-      const areaQs = allQuestions.filter((q) => lessons.includes(Number(q.lesson)));
-
-      const mcByLesson = {};
-      const tfByLesson = {};
-      lessons.forEach((l) => {
-        mcByLesson[l] = shuffleArray(areaQs.filter((q) => Number(q.lesson) === l && q.type === 'mc'));
-        tfByLesson[l] = shuffleArray(areaQs.filter((q) => Number(q.lesson) === l && q.type === 'tf'));
-      });
-
-      const missingLessons = lessons.filter((l) => mcByLesson[l].length === 0 && tfByLesson[l].length === 0);
-      const totalTF = lessons.reduce((s, l) => s + tfByLesson[l].length, 0);
-      const totalAll = areaQs.length;
-
-      const warnings = [];
-      if (totalAll < 15) warnings.push(`Tổng số câu hỏi hiện tại là ${totalAll}/15 câu tối thiểu.`);
-      if (missingLessons.length > 0) warnings.push(`Thiếu câu hỏi ở: ${missingLessons.map((l) => `Bài ${l}`).join(', ')}.`);
-      if (totalTF < 1) warnings.push(`Cần ít nhất 1 câu trắc nghiệm Đúng/Sai để tạo đề chuẩn.`);
-
-      const remMC = { ...mcByLesson };
-      const remTF = { ...tfByLesson };
-      const exams = [];
-
-      while (true) {
-        const availLessons = lessons.filter((l) => remMC[l].length > 0 || remTF[l].length > 0);
-        const availTF = lessons.reduce((s, l) => s + remTF[l].length, 0);
-        const availTotal = lessons.reduce((s, l) => s + remMC[l].length + remTF[l].length, 0);
-        if (availLessons.length < lessons.length || availTF < 1 || availTotal < 15) break;
-
-        const picked = [];
-        let tfPicked = 0;
-
-        const tfLessons = shuffleArray(lessons.filter((l) => remTF[l].length > 0)).sort((a, b) => remTF[b].length - remTF[a].length);
-        const firstL = tfLessons[0];
-        picked.push(remTF[firstL].pop());
-        tfPicked += 1;
-
-        const covered = new Set([firstL]);
-        for (const l of shuffleArray(lessons)) {
-          if (covered.has(l)) continue;
-          if (remMC[l].length > 0) {
-            picked.push(remMC[l].pop());
-            covered.add(l);
-          } else if (remTF[l].length > 0 && tfPicked < 3) {
-            picked.push(remTF[l].pop());
-            covered.add(l);
-            tfPicked += 1;
-          } else break;
-        }
-
-        if (covered.size < lessons.length) {
-          picked.forEach((q) => (q.type === 'tf' ? remTF[q.lesson].push(q) : remMC[q.lesson].push(q)));
-          break;
-        }
-
-        while (picked.length < 15) {
-          const cMC = lessons.filter((l) => remMC[l].length > 0).sort((a, b) => remMC[b].length - remMC[a].length);
-          const cTF = tfPicked < 3 ? lessons.filter((l) => remTF[l].length > 0).sort((a, b) => remTF[b].length - remTF[a].length) : [];
-          if (cMC.length > 0 && (tfPicked >= 2 || cTF.length === 0)) {
-            picked.push(remMC[cMC[0]].pop());
-          } else if (cTF.length > 0) {
-            picked.push(remTF[cTF[0]].pop());
-            tfPicked += 1;
-          } else break;
-        }
-
-        if (picked.length === 15) {
-          exams.push({
-            id: `${areaKey}_r${roundNumber}_e${exams.length + 1}`,
-            isMixed: false,
-            questionIds: shuffleArray(picked).map((q) => q.id),
-          });
-        } else {
-          picked.forEach((q) => (q.type === 'tf' ? remTF[q.lesson].push(q) : remMC[q.lesson].push(q)));
-          break;
-        }
-      }
-
-      const leftover = [];
-      lessons.forEach((l) => leftover.push(...remMC[l], ...remTF[l]));
-
-      const shuffledExams = shuffleArray(exams).map((ex, idx) => ({
-        ...ex,
-        label: `Vòng ${roundNumber} - Mã đề ${String(idx + 1).padStart(2, '0')}`,
-        code: `${areaKey === 'area1' ? 'A' : 'B'}${roundNumber}-${String(idx + 1).padStart(2, '0')}`,
-      }));
-
-      if (leftover.length > 0) {
-        shuffledExams.push({
-          id: `${areaKey}_r${roundNumber}_mixed`,
-          isMixed: true,
-          label: `Vòng ${roundNumber} - Đề Hỗn Hợp (${leftover.length} câu dư)`,
-          code: `${areaKey === 'area1' ? 'A' : 'B'}${roundNumber}-HH`,
-          questionIds: shuffleArray(leftover).map((q) => q.id),
-        });
-      }
-
-      return { exams: shuffledExams, warnings, totalAll, standardCount: exams.length, leftoverCount: leftover.length };
-    }
-
-    // =========================================================================
-    // 5. HÀNH ĐỘNG NGƯỜI DÙNG
-    // =========================================================================
-    function handleLogin() {
-      const uid = 'local_' + Date.now();
-      state.currentUid = uid;
-      saveData();
-      showToast('Đăng nhập thành công! Hãy đặt tên nhân vật.', 'success');
-      render();
-    }
-
-    function handleOnboarding(e) {
-      e.preventDefault();
-      const input = document.getElementById('onboarding-name');
-      const name = (input?.value || '').trim();
-      if (name.length < 2) {
-        showToast('Vui lòng nhập tên ít nhất 2 ký tự!', 'error');
-        return;
-      }
-      const isFirst = state.users.length === 0;
-      const newProfile = {
-        uid: state.currentUid,
-        displayName: name,
-        rankIndex: 0,
-        stars: 0,
-        tinhTu: 0,
-        totalExams: 0,
-        bestScore: 0,
-        totalStarsEarned: 0,
-        role: isFirst ? 'admin' : 'user',
-        roundState: {
-          area1: { round: 1, completedIds: [], exams: [] },
-          area2: { round: 1, completedIds: [], exams: [] },
-        },
-        createdAt: Date.now(),
-      };
-      state.users.push(newProfile);
-      saveData();
-      showToast(`Chào mừng ${name}!` + (isFirst ? ' Bạn được cấp quyền Admin.' : ''), 'success');
-      state.view = 'dashboard';
-      render();
-    }
-
-    function handleLogout() {
-      stopTimer();
-      state.currentUid = null;
-      state.view = 'dashboard';
-      saveData();
-      showToast('Đã đăng xuất.', 'info');
-      render();
-    }
-
-    function startTimer() {
-      stopTimer();
-      timerInterval = setInterval(() => {
-        state.elapsedSeconds += 1;
-        const el = document.getElementById('exam-timer');
-        if (el) el.textContent = formatTime(state.elapsedSeconds);
-      }, 1000);
-    }
-
-    function stopTimer() {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
-    }
-
-    function startAreaExam(areaKey, forceMixed = false, forceNewRound = false) {
-      const profile = getCurrentProfile();
-      if (!profile) return;
-      const config = AREA_CONFIG[areaKey];
-      if (areaKey === 'area2' && (profile.rankIndex || 0) < config.minRank) {
-        showToast('Bạn cần đạt Rank Trung bình để mở khóa khu vực này.', 'error');
-        return;
-      }
-
-      const areaState = profile.roundState?.[areaKey] || { round: 1, completedIds: [], exams: [] };
-      let currentRound = areaState.round || 1;
-      let currentExams = areaState.exams || [];
-      let completedIds = areaState.completedIds || [];
-
-      if (forceNewRound || currentExams.length === 0) {
-        if (forceNewRound) {
-          currentRound += 1;
-          completedIds = [];
-        }
-        const pack = buildExamPackForArea(areaKey, state.questions, currentRound);
-        if (pack.exams.length === 0) {
-          showToast(pack.warnings[0] || 'Ngân hàng câu hỏi chưa đủ để tạo đề!', 'error');
-          return;
-        }
-        currentExams = pack.exams;
-        profile.roundState[areaKey] = { round: currentRound, completedIds, exams: currentExams };
-        saveData();
-      }
-
-      let targetExam = null;
-      if (forceMixed) targetExam = currentExams.find((ex) => ex.isMixed);
-      if (!targetExam) targetExam = currentExams.find((ex) => !completedIds.includes(ex.id) && !ex.isMixed);
-      if (!targetExam) targetExam = currentExams.find((ex) => !completedIds.includes(ex.id));
-
-      if (!targetExam) {
-        showConfirm(
-          `Hoàn thành Vòng ${currentRound}!`,
-          `Bạn đã làm hết các mã đề của ${config.title}. Bắt đầu Vòng ${currentRound + 1} với bộ đề trộn mới?`,
-          `Bắt đầu Vòng ${currentRound + 1}`,
-          () => startAreaExam(areaKey, false, true)
-        );
-        return;
-      }
-
-      const qMap = new Map(state.questions.map((q) => [q.id, q]));
-      const loaded = targetExam.questionIds.map((id) => qMap.get(id)).filter(Boolean);
-      if (loaded.length === 0) {
-        startAreaExam(areaKey, false, true);
-        return;
-      }
-
-      state.activeArea = areaKey;
-      state.activeExam = targetExam;
-      state.examQuestions = loaded;
-      state.currentQIdx = 0;
-      state.answers = {};
-      state.elapsedSeconds = 0;
-      state.lastResult = null;
-      state.view = 'exam';
-      startTimer();
-      render();
-    }
-
-    function submitExam() {
-      stopTimer();
-      const profile = getCurrentProfile();
-      if (!profile || !state.activeExam) return;
+    function submitQuiz() {
+      if (!quiz || quiz.submitted) return;
+      quiz.submitted = true;
+      if (quiz.timerId) clearInterval(quiz.timerId);
 
       let correctCount = 0;
       let wrongCount = 0;
-      const details = state.examQuestions.map((q) => {
-        const userAns = state.answers[q.id];
-        let isCorrect = false;
-        let partial = 0;
-        if (q.type === 'mc') {
-          isCorrect = userAns === Number(q.correctMC);
-          partial = isCorrect ? 1 : 0;
+
+      quiz.questions.forEach((q, idx) => {
+        const ans = quiz.answers[idx];
+        if (q.type === 'mcq') {
+          if (ans === q.answer) correctCount++;
+          else wrongCount++;
         } else {
-          const targetTF = q.correctTF || [true, true, false, false];
-          let matched = 0;
-          if (Array.isArray(userAns)) {
-            targetTF.forEach((t, i) => {
-              if (userAns[i] === t) matched += 1;
+          // Đúng/Sai: đúng đủ 4 nhận định tính là 1 câu đúng
+          const ok = q.statements.every((st, si) => ans && ans[si] === st.answer);
+          if (ok) correctCount++;
+          else wrongCount++;
+        }
+      });
+
+      const score10 = Number(((correctCount / quiz.questions.length) * 10).toFixed(2));
+      const intScore = Math.floor(score10);
+
+      let deltaStars = 0;
+      let deltaTinhTu = 0;
+      if (score10 < 5) deltaStars = -5;
+      else if (intScore === 5) deltaStars = 1;
+      else if (intScore === 6) { deltaStars = 2; deltaTinhTu = 50; }
+      else if (intScore === 7) { deltaStars = 3; deltaTinhTu = 50; }
+      else if (intScore === 8) { deltaStars = 4; deltaTinhTu = 50; }
+      else if (intScore === 9) deltaStars = 4;
+      else if (intScore >= 10) deltaStars = 5;
+
+      const penaltyTinhTu = wrongCount * 20;
+      const netTinhTu = deltaTinhTu - penaltyTinhTu;
+
+      const u = state.user;
+      const prevRank = u.rankIdx;
+
+      u.stars = Math.max(0, u.stars + deltaStars);
+      u.tinhTu = Math.max(0, u.tinhTu + netTinhTu);
+
+      // Quy đổi 100 Tinh Tú = 1 Sao
+      if (u.tinhTu >= 100) {
+        const converted = Math.floor(u.tinhTu / 100);
+        u.stars += converted;
+        u.tinhTu = u.tinhTu % 100;
+      }
+
+      // Lên Rank mỗi 10 Sao (tối đa Rank 5 - Xuất sắc)
+      while (u.stars >= 10 && u.rankIdx < 5) {
+        u.stars -= 10;
+        u.rankIdx += 1;
+      }
+      if (u.rankIdx === 5) u.stars = Math.min(u.stars, 99);
+
+      // Ghi nhận câu đã dùng & mã đề
+      if (!u.usedQIds) u.usedQIds = { z1: [], z2: [] };
+      const used = new Set(u.usedQIds[quiz.zone]);
+      quiz.questions.forEach(q => used.add(q.id));
+      u.usedQIds[quiz.zone] = [...used];
+
+      u.completedExams = (u.completedExams || 0) + 1;
+      u.bestScore = Math.max(u.bestScore || 0, score10);
+      u.history.unshift({
+        date: new Date().toLocaleString('vi-VN'),
+        zone: quiz.zone === 'z1' ? 'Bài 1–6' : 'Bài 7–13',
+        codeLabel: quiz.codeLabel,
+        score: score10,
+        correct: correctCount,
+        wrong: wrongCount,
+        deltaStars,
+        netTinhTu
+      });
+
+      // Cập nhật mã đề / vòng
+      if (!u.examCode) u.examCode = { z1: 1, z2: 1 };
+      if (!u.round) u.round = { z1: 1, z2: 1 };
+      const zoneTotal = state.questions.filter(q => q.verified && (quiz.zone === 'z1' ? q.lesson <= 6 : q.lesson >= 7)).length;
+      if (u.usedQIds[quiz.zone].length >= zoneTotal) {
+        u.usedQIds[quiz.zone] = [];
+        u.round[quiz.zone] += 1;
+        u.examCode[quiz.zone] = 1;
+      } else {
+        u.examCode[quiz.zone] += 1;
+      }
+
+      // Cập nhật bảng xếp hạng
+      const existing = state.leaderboard.find(p => p.name === u.name);
+      if (existing) {
+        existing.rankIdx = u.rankIdx;
+        existing.stars = u.stars;
+        existing.tinhTu = u.tinhTu;
+        existing.bestScore = u.bestScore;
+      } else {
+        state.leaderboard.push({ name: u.name, avatar: u.avatar, rankIdx: u.rankIdx, stars: u.stars, tinhTu: u.tinhTu, bestScore: u.bestScore });
+      }
+      state.leaderboard.sort((a, b) => (b.rankIdx - a.rankIdx) || (b.stars - a.stars) || (b.tinhTu - a.tinhTu));
+
+      quiz.result = {
+        score10, correctCount, wrongCount, deltaStars, deltaTinhTu, penaltyTinhTu, netTinhTu,
+        rankedUp: u.rankIdx > prevRank,
+        unlockedZ2: prevRank < 2 && u.rankIdx >= 2
+      };
+
+      saveState();
+      render();
+    }
+
+    // =========================================================================
+    // 6. TÍCH HỢP AI VISION (GEMINI) ĐỌC ẢNH TRONG TRANG ADMIN
+    // =========================================================================
+    async function handleAiImageUpload(files) {
+      if (!files || files.length === 0) return;
+      const key = (state.geminiApiKey || '').trim();
+      if (!key) {
+        showToast('Vui lòng nhập Gemini API Key để kích hoạt AI Vision đọc ảnh!', 'error');
+        return;
+      }
+      const statusEl = document.getElementById('ai-status');
+      if (statusEl) statusEl.textContent = `Đang đọc ${files.length} ảnh bằng Gemini Vision...`;
+
+      let added = 0;
+      let dup = 0;
+
+      for (const file of files) {
+        try {
+          const base64 = await new Promise((res, rej) => {
+            const r = new FileReader();
+            r.onload = () => res(r.result.split(',')[1]);
+            r.onerror = rej;
+            r.readAsDataURL(file);
+          });
+
+          const prompt = `Bạn là trợ lý số hóa đề thi Lịch sử 11 (13 bài). Hãy đọc toàn bộ ảnh này và trả về MỘT mảng JSON hợp lệ (không thêm markdown) gồm các câu hỏi.
+Mỗi phần tử có dạng:
+- Với trắc nghiệm 4 đáp án: {"lesson": 1..13, "type": "mcq", "question": "...", "options": ["A. ...", "B. ...", "C. ...", "D. ..."], "answer": 0..3 (hoặc null nếu không rõ đáp án)}
+- Với đúng/sai: {"lesson": 1..13, "type": "tf", "question": "...", "statements": [{"text": "...", "answer": true/false}]}`;
+
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: prompt },
+                  { inlineData: { mimeType: file.type || 'image/jpeg', data: base64 } }
+                ]
+              }]
+            })
+          });
+          const data = await resp.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+          const clean = text.replace(/```json|```/g, '').trim();
+          const items = JSON.parse(clean);
+
+          if (Array.isArray(items)) {
+            items.forEach((it, idx) => {
+              const isDup = state.questions.some(q => q.question.trim().toLowerCase() === String(it.question || '').trim().toLowerCase());
+              if (isDup) { dup++; return; }
+              state.questions.push({
+                id: 'ai_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                lesson: Math.min(13, Math.max(1, Number(it.lesson) || 1)),
+                type: it.type === 'tf' ? 'tf' : 'mcq',
+                question: it.question || '(Không đọc rõ)',
+                options: it.options || ['A.', 'B.', 'C.', 'D.'],
+                answer: typeof it.answer === 'number' ? it.answer : 0,
+                statements: it.statements || [],
+                verified: it.answer !== null && it.lesson >= 1 && it.lesson <= 13,
+                source: file.name
+              });
+              added++;
             });
           }
-          isCorrect = matched === 4;
-          partial = matched / 4;
+          state.aiLogs.imagesProcessed += 1;
+        } catch (err) {
+          console.error(err);
+          showToast(`Lỗi khi đọc ảnh ${file.name}. Kiểm tra API Key hoặc chất lượng ảnh.`, 'error');
         }
-        if (isCorrect) correctCount += 1;
-        else wrongCount += 1;
-        return { question: q, userAns, isCorrect, partial };
-      });
-
-      const totalQ = state.examQuestions.length;
-      const rawPoints = details.reduce((s, d) => s + d.partial, 0);
-      const score = Number(((rawPoints / totalQ) * 10).toFixed(2));
-      const progression = calculateReward(score, wrongCount, profile.rankIndex || 0, profile.stars || 0, profile.tinhTu || 0);
-
-      state.history.unshift({
-        id: 'h_' + Date.now(),
-        uid: profile.uid,
-        displayName: profile.displayName,
-        areaKey: state.activeArea,
-        areaTitle: AREA_CONFIG[state.activeArea].title,
-        examLabel: state.activeExam.label,
-        score,
-        correctCount,
-        wrongCount,
-        elapsedSeconds: state.elapsedSeconds,
-        starDelta: progression.starDelta,
-        createdAt: Date.now(),
-      });
-
-      const areaState = profile.roundState[state.activeArea];
-      if (!areaState.completedIds.includes(state.activeExam.id)) {
-        areaState.completedIds.push(state.activeExam.id);
       }
 
-      profile.rankIndex = progression.newRankIndex;
-      profile.stars = progression.newStars;
-      profile.tinhTu = progression.newTinhTu;
-      profile.totalExams = (profile.totalExams || 0) + 1;
-      profile.bestScore = Math.max(profile.bestScore || 0, score);
-      profile.totalStarsEarned = (profile.totalStarsEarned || 0) + Math.max(0, progression.starDelta) + progression.convertedStars;
-
-      saveData();
-      state.lastResult = { exam: state.activeExam, score, totalQ, correctCount, wrongCount, elapsedSeconds: state.elapsedSeconds, progression, details };
-      state.view = 'result';
-      render();
-    }
-
-    // Admin actions
-    function downloadCSVTemplate() {
-      const csv = '\uFEFF' +
-        'lesson,type,content,optA_or_s1,optB_or_s2,optC_or_s3,optD_or_s4,answer,explanation\n' +
-        '1,mc,"Nội dung câu trắc nghiệm Bài 1","Đáp án A","Đáp án B","Đáp án C","Đáp án D",A,"Lời giải thích"\n' +
-        '2,tf,"Nội dung câu Đúng/Sai Bài 2","Nhận định a","Nhận định b","Nhận định c","Nhận định d",D|S|D|S,"Lời giải thích"\n';
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'mau_nhap_cau_hoi_quiz13.csv';
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function importCSVFile(file) {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const lines = String(reader.result || '').split(/\r?\n/).filter((l) => l.trim());
-        let count = 0;
-        for (let i = 1; i < lines.length; i++) {
-          const row = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || [];
-          const clean = row.map((c) => c.replace(/^"|"$/g, '').trim());
-          if (clean.length < 8) continue;
-          const [lessonStr, typeStr, content, c1, c2, c3, c4, ansStr, explanation = ''] = clean;
-          const lesson = Math.min(13, Math.max(1, parseInt(lessonStr, 10) || 1));
-          const type = typeStr.toLowerCase() === 'tf' ? 'tf' : 'mc';
-          const q = { id: `q_${Date.now()}_${i}`, lesson, type, content, explanation, createdAt: Date.now() };
-          if (type === 'mc') {
-            q.options = [c1, c2, c3, c4];
-            q.correctMC = Math.max(0, ['A', 'B', 'C', 'D'].indexOf(ansStr.toUpperCase()));
-          } else {
-            q.statements = [c1, c2, c3, c4];
-            q.correctTF = ansStr.split('|').map((x) => x.trim().toUpperCase() === 'D');
-          }
-          state.questions.unshift(q);
-          count += 1;
-        }
-        saveData();
-        showToast(`Đã nhập thành công ${count} câu hỏi từ CSV!`, 'success');
-        render();
-      };
-      reader.readAsText(file, 'utf-8');
+      state.aiLogs.duplicatesRemoved += dup;
+      saveState();
+      if (statusEl) statusEl.textContent = '';
+      showToast(`AI đã thêm ${added} câu mới, loại bỏ ${dup} câu trùng.`, 'success');
     }
 
     // =========================================================================
-    // 6. HÀM RENDER GIAO DIỆN CHÍNH
+    // 7. GIAO DIỆN (RENDER)
     // =========================================================================
-    function render() {
-      applyTheme();
-      const root = document.getElementById('app');
-      const profile = getCurrentProfile();
+    function renderHeader() {
+      if (!state.user) return '';
+      const u = state.user;
+      const r = RANKS[u.rankIdx] || RANKS[0];
+      const nextStars = u.rankIdx < 5 ? 10 : 100;
+      const pct = u.rankIdx < 5 ? Math.min(100, (u.stars / 10) * 100) : 100;
 
-      // 1. Màn hình Đăng nhập
-      if (!state.currentUid) {
-        root.innerHTML = `
-          <div class="min-h-screen flex items-center justify-center p-4">
-            <div class="w-full max-w-md rounded-3xl p-8 shadow-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-center">
-              <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-white shadow-lg">
-                <i data-lucide="trophy" class="w-9 h-9"></i>
+      return `
+        <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md">
+          <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <button onclick="goHome()" class="flex items-center gap-2.5 group">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white font-extrabold flex items-center justify-center shadow-sm">LS</div>
+              <div class="text-left leading-tight">
+                <div class="font-extrabold text-sm sm:text-base tracking-tight">Lịch Sử 11 Arena</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Ôn tập 13 bài • AI & Rank</div>
               </div>
-              <h1 class="text-3xl font-extrabold bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-indigo-400 dark:to-purple-400 bg-clip-text text-transparent">QUIZ 13</h1>
-              <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Hệ thống thi trắc nghiệm 13 bài – Leo Rank & Tích lũy Tinh Tú</p>
-              <button onclick="handleLogin()" class="mt-8 w-full flex items-center justify-center gap-3 py-3.5 px-5 rounded-xl font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md transition active:scale-95">
-                <i data-lucide="sparkles" class="w-5 h-5"></i>
-                Bắt đầu / Đăng nhập
-              </button>
-              <div class="mt-6 flex justify-center">
-                <button onclick="state.darkMode=!state.darkMode;saveData();render();" class="flex items-center gap-2 text-xs px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
-                  <i data-lucide="${state.darkMode ? 'sun' : 'moon'}" class="w-4 h-4"></i>
-                  ${state.darkMode ? 'Chế độ sáng' : 'Chế độ tối'}
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-        lucide.createIcons();
-        return;
-      }
-
-      // 2. Màn hình Đặt tên nhân vật (Onboarding)
-      if (!profile) {
-        root.innerHTML = `
-          <div class="min-h-screen flex items-center justify-center p-4">
-            <div class="w-full max-w-md rounded-3xl p-8 shadow-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-              <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-indigo-100 dark:bg-indigo-900/40 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
-                <i data-lucide="user" class="w-8 h-8"></i>
-              </div>
-              <h2 class="text-2xl font-bold text-center">Đặt tên nhân vật</h2>
-              <p class="text-sm text-center text-slate-500 dark:text-slate-400 mt-1">Tên này sẽ hiển thị trên Bảng xếp hạng Rank toàn hệ thống.</p>
-              <form onsubmit="handleOnboarding(event)" class="mt-6 space-y-4">
-                <input id="onboarding-name" type="text" maxlength="24" placeholder="Nhập tên hiển thị của bạn..." class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none" />
-                <button type="submit" class="w-full py-3 rounded-xl font-semibold bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md hover:opacity-95 transition">Xác nhận & Bắt đầu</button>
-              </form>
-            </div>
-          </div>
-        `;
-        lucide.createIcons();
-        return;
-      }
-
-      const currentRank = RANKS[profile.rankIndex || 0];
-      const isArea2Unlocked = (profile.rankIndex || 0) >= 2;
-      const starPct = Math.min(100, ((profile.stars || 0) / 10) * 100);
-      const pack1 = buildExamPackForArea('area1', state.questions, 1);
-      const pack2 = buildExamPackForArea('area2', state.questions, 1);
-
-      let mainHtml = '';
-
-      // ---------------- DASHBOARD ----------------
-      if (state.view === 'dashboard') {
-        mainHtml = `
-          <div class="space-y-6">
-            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-              <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                <div class="flex items-center gap-4">
-                  <div class="w-16 h-16 rounded-2xl border-2 border-indigo-500 bg-indigo-100 dark:bg-indigo-900 flex items-center justify-center text-2xl font-bold text-indigo-600 shrink-0">
-                    ${escapeHtml(profile.displayName.charAt(0).toUpperCase())}
-                  </div>
-                  <div>
-                    <h2 class="text-xl font-bold flex items-center gap-2">
-                      ${escapeHtml(profile.displayName)}
-                      ${profile.role === 'admin' ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-300 font-bold uppercase">Admin</span>' : ''}
-                    </h2>
-                    <div class="mt-1.5 flex flex-wrap items-center gap-2">
-                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ${currentRank.bg} ${currentRank.color} ${currentRank.border}">${currentRank.badge} Rank ${currentRank.name}</span>
-                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">⭐ ${profile.stars || 0} Sao</span>
-                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300">✨ ${profile.tinhTu || 0} Tinh Tú</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="w-full md:w-72">
-                  <div class="flex justify-between text-xs font-semibold mb-1.5">
-                    <span>${profile.rankIndex >= 5 ? 'Đã đạt Rank tối đa' : `Tiến trình lên ${RANKS[profile.rankIndex + 1].name}`}</span>
-                    <span>${profile.stars || 0}/10 Sao</span>
-                  </div>
-                  <div class="h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                    <div class="h-full rounded-full bg-gradient-to-r ${currentRank.gradient} transition-all duration-500" style="width:${profile.rankIndex >= 5 ? 100 : starPct}%"></div>
-                  </div>
-                  <p class="mt-1.5 text-[11px] text-slate-500">100 Tinh Tú tự động đổi thành 1 Sao. Đủ 10 Sao tự động lên Rank!</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><p class="text-xs text-slate-500">Điểm cao nhất</p><p class="text-2xl font-extrabold text-emerald-500 mt-1">${profile.bestScore || 0}</p></div>
-              <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><p class="text-xs text-slate-500">Đề đã làm</p><p class="text-2xl font-extrabold text-indigo-500 mt-1">${profile.totalExams || 0}</p></div>
-              <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><p class="text-xs text-slate-500">Tổng Sao nhận</p><p class="text-2xl font-extrabold text-amber-500 mt-1">${profile.totalStarsEarned || 0}</p></div>
-              <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><p class="text-xs text-slate-500">Ngân hàng câu hỏi</p><p class="text-2xl font-extrabold text-purple-500 mt-1">${state.questions.length}</p></div>
-            </div>
-
-            <div class="grid md:grid-cols-2 gap-6">
-              <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-                <div>
-                  <div class="flex items-center justify-between">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"><i data-lucide="unlock" class="w-3.5 h-3.5"></i> Đã mở khóa</span>
-                    <span class="text-xs text-slate-500">${pack1.totalAll} câu hỏi</span>
-                  </div>
-                  <h3 class="mt-4 text-2xl font-extrabold">BÀI 1 – BÀI 6</h3>
-                  <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Ôn tập kiến thức cơ bản. Mỗi đề chuẩn gồm 15 câu (1–3 câu Đúng/Sai), đủ cả 6 bài.</p>
-                  ${pack1.warnings.length > 0 ? `<div class="mt-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300">${pack1.warnings.map((w) => `• ${escapeHtml(w)}`).join('<br>')}</div>` : ''}
-                </div>
-                <div class="mt-6 flex flex-wrap gap-3">
-                  <button onclick="startAreaExam('area1', false)" class="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow">Bắt đầu thi</button>
-                  ${pack1.leftoverCount > 0 ? `<button onclick="startAreaExam('area1', true)" class="py-3 px-4 rounded-xl font-semibold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">Đề Hỗn Hợp (${pack1.leftoverCount})</button>` : ''}
-                </div>
-              </div>
-
-              <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-                <div>
-                  <div class="flex items-center justify-between">
-                    ${isArea2Unlocked ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"><i data-lucide="unlock" class="w-3.5 h-3.5"></i> Đã mở khóa</span>` : `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300"><i data-lucide="lock" class="w-3.5 h-3.5"></i> Đang khóa</span>`}
-                    <span class="text-xs text-slate-500">${pack2.totalAll} câu hỏi</span>
-                  </div>
-                  <h3 class="mt-4 text-2xl font-extrabold">BÀI 7 – BÀI 13</h3>
-                  <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Chuyên đề nâng cao. Mỗi đề chuẩn gồm 15 câu (1–3 câu Đúng/Sai), đủ cả 7 bài.</p>
-                  ${!isArea2Unlocked ? `<div class="mt-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800 text-xs font-semibold text-rose-700 dark:text-rose-300">Bạn cần đạt Rank Trung bình để mở khóa khu vực này.</div>` : pack2.warnings.length > 0 ? `<div class="mt-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300">${pack2.warnings.map((w) => `• ${escapeHtml(w)}`).join('<br>')}</div>` : ''}
-                </div>
-                <div class="mt-6 flex flex-wrap gap-3">
-                  <button ${!isArea2Unlocked ? 'disabled' : ''} onclick="startAreaExam('area2', false)" class="flex-1 py-3 px-4 rounded-xl font-bold shadow ${isArea2Unlocked ? 'bg-purple-600 hover:bg-purple-700 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed'}">${isArea2Unlocked ? 'Bắt đầu thi' : 'Chưa mở khóa'}</button>
-                  ${isArea2Unlocked && pack2.leftoverCount > 0 ? `<button onclick="startAreaExam('area2', true)" class="py-3 px-4 rounded-xl font-semibold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">Đề Hỗn Hợp (${pack2.leftoverCount})</button>` : ''}
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      // ---------------- EXAM ----------------
-      if (state.view === 'exam' && state.activeExam && state.examQuestions.length > 0) {
-        const q = state.examQuestions[state.currentQIdx];
-        const userAns = state.answers[q.id];
-        const answeredCount = Object.keys(state.answers).length;
-        mainHtml = `
-          <div class="space-y-4">
-            <div class="rounded-2xl p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <p class="text-xs font-bold text-indigo-500 uppercase">${AREA_CONFIG[state.activeArea].title} • ${escapeHtml(state.activeExam.label)}</p>
-                <h2 class="text-lg font-bold">${escapeHtml(profile.displayName)} <span class="text-xs font-normal text-slate-500">(${state.examQuestions.length} câu)</span></h2>
-              </div>
-              <div class="flex items-center gap-3">
-                <div class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono font-bold text-sm flex items-center gap-1.5">
-                  <i data-lucide="clock" class="w-4 h-4 text-indigo-500"></i>
-                  <span id="exam-timer">${formatTime(state.elapsedSeconds)}</span>
-                </div>
-                <button onclick="showConfirm('Nộp bài thi?','Hệ thống sẽ chấm điểm tự động và tính thưởng/phạt Sao & Tinh Tú.','Nộp bài', submitExam)" class="px-4 py-2 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-700 text-white text-sm shadow">Nộp bài</button>
-              </div>
-            </div>
-
-            <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-              <div class="h-full bg-indigo-500 transition-all" style="width:${(answeredCount / state.examQuestions.length) * 100}%"></div>
-            </div>
-
-            <div class="grid lg:grid-cols-4 gap-4">
-              <div class="lg:col-span-3 rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between min-h-[380px]">
-                <div>
-                  <div class="flex items-center justify-between gap-2 mb-4">
-                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">Câu ${state.currentQIdx + 1} / ${state.examQuestions.length}</span>
-                    <div class="flex gap-2">
-                      <span class="px-2.5 py-1 rounded-full text-xs bg-slate-100 dark:bg-slate-800">Bài ${q.lesson}</span>
-                      <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${q.type === 'tf' ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300' : 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300'}">${q.type === 'tf' ? 'Đúng / Sai' : '4 đáp án'}</span>
-                    </div>
-                  </div>
-                  <p class="text-base sm:text-lg font-semibold mb-6">${escapeHtml(q.content)}</p>
-                  ${q.type === 'mc'
-                    ? `<div class="space-y-3">${(q.options || []).map((opt, idx) => `
-                        <button onclick="state.answers['${q.id}']=${idx};render();" class="w-full text-left p-4 rounded-2xl border-2 transition flex items-start gap-3 ${userAns === idx ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/30' : 'border-slate-200 dark:border-slate-800 hover:border-indigo-300'}">
-                          <span class="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 ${userAns === idx ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">${['A', 'B', 'C', 'D'][idx]}</span>
-                          <span>${escapeHtml(opt)}</span>
-                        </button>`).join('')}</div>`
-                    : `<div class="space-y-3">${(q.statements || []).map((stmt, idx) => {
-                        const val = Array.isArray(userAns) ? userAns[idx] : null;
-                        return `<div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                          <div><span class="font-bold text-purple-600 dark:text-purple-400">${['a', 'b', 'c', 'd'][idx]})</span> ${escapeHtml(stmt)}</div>
-                          <div class="flex gap-2 shrink-0">
-                            <button onclick="if(!Array.isArray(state.answers['${q.id}']))state.answers['${q.id}']=[null,null,null,null];state.answers['${q.id}'][${idx}]=true;render();" class="px-4 py-1.5 rounded-xl text-xs font-bold border ${val === true ? 'bg-emerald-600 text-white border-emerald-600' : 'border-slate-300 dark:border-slate-700'}">Đúng</button>
-                            <button onclick="if(!Array.isArray(state.answers['${q.id}']))state.answers['${q.id}']=[null,null,null,null];state.answers['${q.id}'][${idx}]=false;render();" class="px-4 py-1.5 rounded-xl text-xs font-bold border ${val === false ? 'bg-rose-600 text-white border-rose-600' : 'border-slate-300 dark:border-slate-700'}">Sai</button>
-                          </div>
-                        </div>`;
-                      }).join('')}</div>`
-                  }
-                </div>
-                <div class="mt-8 flex items-center justify-between pt-4 border-t border-slate-200 dark:border-slate-800">
-                  <button ${state.currentQIdx === 0 ? 'disabled' : ''} onclick="state.currentQIdx=Math.max(0,state.currentQIdx-1);render();" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 disabled:opacity-40">Câu trước</button>
-                  <button ${state.currentQIdx === state.examQuestions.length - 1 ? 'disabled' : ''} onclick="state.currentQIdx=Math.min(state.examQuestions.length-1,state.currentQIdx+1);render();" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white disabled:opacity-40">Câu tiếp theo</button>
-                </div>
-              </div>
-              <div class="rounded-3xl p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 h-fit">
-                <h4 class="text-sm font-bold mb-3">Danh sách câu hỏi</h4>
-                <div class="grid grid-cols-5 gap-2">
-                  ${state.examQuestions.map((item, idx) => {
-                    const a = state.answers[item.id];
-                    const done = item.type === 'mc' ? a !== undefined : Array.isArray(a) && a.some((v) => v !== null);
-                    return `<button onclick="state.currentQIdx=${idx};render();" class="h-9 rounded-xl text-xs font-bold border ${idx === state.currentQIdx ? 'bg-indigo-600 text-white border-indigo-500' : done ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 border-emerald-400' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">${idx + 1}</button>`;
-                  }).join('')}
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      // ---------------- RESULT ----------------
-      if (state.view === 'result' && state.lastResult) {
-        const res = state.lastResult;
-        mainHtml = `
-          <div class="space-y-6">
-            <div class="rounded-3xl p-6 sm:p-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg text-center">
-              <p class="text-xs font-bold uppercase text-indigo-500">${escapeHtml(res.exam.label)}</p>
-              <div class="mt-3 text-6xl font-extrabold text-indigo-600 dark:text-indigo-400">${res.score}<span class="text-2xl text-slate-400">/10</span></div>
-              <p class="mt-2 text-sm text-slate-500">Đúng ${res.correctCount}/${res.totalQ} câu • Thời gian: ${formatTime(res.elapsedSeconds)}</p>
-              <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto">
-                <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800"><p class="text-xs text-slate-500">Sao</p><p class="text-lg font-bold ${res.progression.starDelta >= 0 ? 'text-amber-500' : 'text-rose-500'}">${res.progression.starDelta >= 0 ? '+' : ''}${res.progression.starDelta}</p></div>
-                <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800"><p class="text-xs text-slate-500">Tinh Tú thưởng</p><p class="text-lg font-bold text-purple-500">+${res.progression.tinhTuBonus}</p></div>
-                <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800"><p class="text-xs text-slate-500">Phạt câu sai</p><p class="text-lg font-bold text-rose-500">-${res.progression.wrongPenaltyTinhTu}</p></div>
-                <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800"><p class="text-xs text-slate-500">Rank</p><p class="text-lg font-bold">${RANKS[res.progression.newRankIndex].badge} ${RANKS[res.progression.newRankIndex].name}</p></div>
-              </div>
-              <div class="mt-8 flex flex-wrap justify-center gap-3">
-                <button onclick="startAreaExam('${state.activeArea}', false)" class="px-6 py-3 rounded-xl font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow">ĐỔI SANG MÃ ĐỀ KHÁC</button>
-                <button onclick="state.view='dashboard';render();" class="px-6 py-3 rounded-xl font-semibold border border-slate-300 dark:border-slate-700">Về Trang chủ</button>
-              </div>
-            </div>
-            <div class="space-y-3">
-              <h3 class="text-lg font-bold">Chi tiết bài làm</h3>
-              ${res.details.map((d, i) => `
-                <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border ${d.isCorrect ? 'border-emerald-300 dark:border-emerald-800' : 'border-rose-300 dark:border-rose-800'}">
-                  <p class="font-semibold text-sm">Câu ${i + 1} (Bài ${d.question.lesson}): ${escapeHtml(d.question.content)}</p>
-                  ${d.question.type === 'mc'
-                    ? `<p class="mt-2 text-xs text-emerald-600 dark:text-emerald-400 font-bold">Đáp án đúng: ${['A', 'B', 'C', 'D'][d.question.correctMC]}. ${escapeHtml(d.question.options?.[d.question.correctMC] || '')}</p>`
-                    : `<div class="mt-2 text-xs space-y-1">${(d.question.statements || []).map((s, si) => `<p>${['a','b','c','d'][si]}) ${escapeHtml(s)} — <b class="text-emerald-600 dark:text-emerald-400">${d.question.correctTF?.[si] ? 'Đúng' : 'Sai'}</b></p>`).join('')}</div>`}
-                  ${d.question.explanation ? `<p class="mt-2 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs"><b>Giải thích:</b> ${escapeHtml(d.question.explanation)}</p>` : ''}
-                </div>`).join('')}
-            </div>
-          </div>
-        `;
-      }
-
-      // ---------------- LEADERBOARD ----------------
-      if (state.view === 'leaderboard') {
-        const list = [...state.users].sort((a, b) => {
-          if (state.lbTab === 'rank') return (b.rankIndex - a.rankIndex) || (b.stars - a.stars) || (b.tinhTu - a.tinhTu);
-          if (state.lbTab === 'stars') return (b.stars || 0) - (a.stars || 0);
-          return (b.tinhTu || 0) - (a.tinhTu || 0);
-        });
-        mainHtml = `
-          <div class="space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <h2 class="text-2xl font-extrabold flex items-center gap-2"><i data-lucide="crown" class="w-6 h-6 text-amber-500"></i> Bảng xếp hạng</h2>
-              <div class="flex gap-1 bg-slate-200 dark:bg-slate-800 p-1 rounded-xl">
-                ${[{id:'rank',label:'Top Rank'},{id:'stars',label:'Top Sao'},{id:'tinhTu',label:'Top Tinh Tú'}].map(t => `<button onclick="state.lbTab='${t.id}';render();" class="px-3 py-1.5 rounded-lg text-xs font-bold ${state.lbTab===t.id?'bg-white dark:bg-slate-900 shadow text-indigo-600':'text-slate-500'}">${t.label}</button>`).join('')}
-              </div>
-            </div>
-            <div class="rounded-3xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
-              ${list.map((u, idx) => {
-                const r = RANKS[u.rankIndex || 0];
-                return `<button onclick="showPublicProfile('${u.uid}')" class="w-full p-4 flex items-center justify-between gap-4 hover:bg-slate-50 dark:hover:bg-slate-800/60 text-left">
-                  <div class="flex items-center gap-3">
-                    <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold ${idx===0?'bg-yellow-400 text-slate-900':idx===1?'bg-slate-300 text-slate-900':idx===2?'bg-amber-600 text-white':'bg-slate-100 dark:bg-slate-800'}">${idx+1}</span>
-                    <div><p class="font-bold text-sm">${escapeHtml(u.displayName)}</p><span class="text-xs font-semibold ${r.color}">${r.badge} ${r.name}</span></div>
-                  </div>
-                  <div class="flex gap-4 text-xs font-bold"><span class="text-amber-500">${u.stars||0} ⭐</span><span class="text-purple-500">${u.tinhTu||0} ✨</span></div>
-                </button>`;
-              }).join('')}
-            </div>
-          </div>
-        `;
-      }
-
-      // ---------------- HISTORY ----------------
-      if (state.view === 'history') {
-        const myHist = state.history.filter((h) => h.uid === profile.uid);
-        mainHtml = `
-          <div class="space-y-4">
-            <h2 class="text-2xl font-extrabold flex items-center gap-2"><i data-lucide="history" class="w-6 h-6 text-indigo-500"></i> Lịch sử làm bài</h2>
-            <div class="rounded-3xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
-              ${myHist.length === 0 ? '<p class="p-8 text-center text-sm text-slate-500">Bạn chưa hoàn thành bài thi nào.</p>' : myHist.map((h) => `
-                <div class="p-4 flex flex-wrap items-center justify-between gap-4">
-                  <div><p class="font-bold text-sm">${escapeHtml(h.examLabel)}</p><p class="text-xs text-slate-500">${escapeHtml(h.areaTitle)} • ${new Date(h.createdAt).toLocaleString('vi-VN')} • ${formatTime(h.elapsedSeconds)}</p></div>
-                  <div class="flex items-center gap-4"><span class="text-xs font-bold text-amber-500">${h.starDelta>=0?'+':''}${h.starDelta} Sao</span><span class="px-3 py-1 rounded-full text-sm font-extrabold bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">${h.score} điểm</span></div>
-                </div>`).join('')}
-            </div>
-          </div>
-        `;
-      }
-
-      // ---------------- ADMIN ----------------
-      if (state.view === 'admin') {
-        const f = state.qForm;
-        const filteredQs = state.questions.filter((q) => state.filterLesson === 'all' || String(q.lesson) === state.filterLesson);
-        mainHtml = `
-          <div class="space-y-6">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <h2 class="text-2xl font-extrabold flex items-center gap-2"><i data-lucide="shield" class="w-6 h-6 text-purple-500"></i> Quản trị Ngân hàng câu hỏi</h2>
-              <div class="flex gap-1 bg-slate-200 dark:bg-slate-800 p-1 rounded-xl">
-                ${[{id:'questions',label:'Câu hỏi'},{id:'stats',label:'Thống kê'},{id:'users',label:'Tài khoản'}].map(t => `<button onclick="state.adminTab='${t.id}';render();" class="px-3 py-1.5 rounded-lg text-xs font-bold ${state.adminTab===t.id?'bg-white dark:bg-slate-900 shadow text-purple-600':'text-slate-500'}">${t.label}</button>`).join('')}
-              </div>
-            </div>
-
-            ${state.adminTab === 'questions' ? `
-              <div class="grid lg:grid-cols-3 gap-6">
-                <form onsubmit="saveQuestionForm(event)" class="rounded-3xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3 h-fit">
-                  <h3 class="font-bold">${state.editingQId ? 'Sửa câu hỏi' : 'Thêm câu hỏi mới'}</h3>
-                  <div class="grid grid-cols-2 gap-2">
-                    <select onchange="state.qForm.lesson=Number(this.value)" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
-                      ${Array.from({length:13},(_,i)=>i+1).map(n => `<option value="${n}" ${f.lesson===n?'selected':''}>Bài ${n}</option>`).join('')}
-                    </select>
-                    <select onchange="state.qForm.type=this.value;render();" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
-                      <option value="mc" ${f.type==='mc'?'selected':''}>4 Đáp án</option>
-                      <option value="tf" ${f.type==='tf'?'selected':''}>Đúng/Sai</option>
-                    </select>
-                  </div>
-                  <textarea rows="3" oninput="state.qForm.content=this.value" placeholder="Nội dung câu hỏi..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">${escapeHtml(f.content)}</textarea>
-                  ${f.type === 'mc'
-                    ? ['A','B','C','D'].map((l, idx) => `<div class="flex items-center gap-2"><input type="radio" name="correctMC" ${f.correctMC===idx?'checked':''} onchange="state.qForm.correctMC=${idx}"><input type="text" value="${escapeHtml(f.options[idx])}" oninput="state.qForm.options[${idx}]=this.value" placeholder="Đáp án ${l}" class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>`).join('')
-                    : ['a','b','c','d'].map((l, idx) => `<div class="flex items-center gap-2"><input type="text" value="${escapeHtml(f.statements[idx])}" oninput="state.qForm.statements[${idx}]=this.value" placeholder="Nhận định ${l})" class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"><select onchange="state.qForm.correctTF[${idx}]=this.value==='D'" class="px-2 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold"><option value="D" ${f.correctTF[idx]?'selected':''}>Đúng</option><option value="S" ${!f.correctTF[idx]?'selected':''}>Sai</option></select></div>`).join('')}
-                  <input type="text" value="${escapeHtml(f.explanation)}" oninput="state.qForm.explanation=this.value" placeholder="Lời giải thích (tùy chọn)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
-                  <button type="submit" class="w-full py-2.5 rounded-xl font-bold bg-purple-600 hover:bg-purple-700 text-white text-sm">${state.editingQId ? 'Lưu thay đổi' : 'Thêm câu hỏi'}</button>
-                  <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex gap-2">
-                    <button type="button" onclick="downloadCSVTemplate()" class="flex-1 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700">Tải mẫu CSV</button>
-                    <label class="flex-1 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white text-center cursor-pointer">Nhập CSV<input type="file" accept=".csv" class="hidden" onchange="importCSVFile(this.files[0]);this.value='';"></label>
-                  </div>
-                </form>
-
-                <div class="lg:col-span-2 rounded-3xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
-                  <div class="flex items-center justify-between">
-                    <h3 class="font-bold">Ngân hàng (${state.questions.length} câu)</h3>
-                    <select onchange="state.filterLesson=this.value;render();" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold">
-                      <option value="all" ${state.filterLesson==='all'?'selected':''}>Tất cả 13 bài</option>
-                      ${Array.from({length:13},(_,i)=>i+1).map(n => `<option value="${n}" ${state.filterLesson===String(n)?'selected':''}>Bài ${n}</option>`).join('')}
-                    </select>
-                  </div>
-                  <div class="space-y-2 max-h-[520px] overflow-y-auto pr-1">
-                    ${filteredQs.map((q) => `
-                      <div class="p-3 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3">
-                        <div class="text-sm"><div class="flex gap-2 mb-1"><span class="px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">Bài ${q.lesson}</span><span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-bold">${q.type==='tf'?'Đúng/Sai':'4 Đáp án'}</span></div><p class="font-medium">${escapeHtml(q.content)}</p></div>
-                        <button onclick="deleteQuestion('${q.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                      </div>`).join('')}
-                  </div>
-                </div>
-              </div>
-            ` : state.adminTab === 'stats' ? `
-              <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3">
-                ${Array.from({length:13},(_,i)=>i+1).map((n) => {
-                  const list = state.questions.filter((q) => Number(q.lesson) === n);
-                  return `<div class="p-3 rounded-2xl border text-center ${list.length===0?'border-rose-300 bg-rose-50 dark:bg-rose-900/20':'border-slate-200 dark:border-slate-800'}"><p class="text-xs font-bold">Bài ${n}</p><p class="text-xl font-extrabold mt-1">${list.length}</p><p class="text-[10px] text-slate-500">TN:${list.filter(x=>x.type==='mc').length} | ĐS:${list.filter(x=>x.type==='tf').length}</p></div>`;
-                }).join('')}
-              </div>
-            ` : `
-              <div class="rounded-3xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
-                ${state.users.map((u) => `<div class="p-4 flex items-center justify-between"><div><p class="font-bold text-sm">${escapeHtml(u.displayName)}</p><p class="text-xs text-slate-500">${RANKS[u.rankIndex||0].badge} ${RANKS[u.rankIndex||0].name} • ${u.stars||0} Sao • ${u.tinhTu||0} Tinh Tú</p></div><span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800">${u.role}</span></div>`).join('')}
-              </div>
-            `}
-          </div>
-        `;
-      }
-
-      root.innerHTML = `
-        <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
-          <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
-            <button onclick="state.view='dashboard';stopTimer();render();" class="flex items-center gap-2 font-extrabold text-lg">
-              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow"><i data-lucide="trophy" class="w-5 h-5"></i></div>
-              <span class="hidden sm:inline">QUIZ 13</span>
             </button>
-            <nav class="flex items-center gap-1">
-              <button onclick="state.view='dashboard';stopTimer();render();" class="px-3 py-2 rounded-xl text-sm font-medium ${state.view==='dashboard'?'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300':'hover:bg-slate-100 dark:hover:bg-slate-800'}">Trang chủ</button>
-              <button onclick="state.view='leaderboard';stopTimer();render();" class="px-3 py-2 rounded-xl text-sm font-medium ${state.view==='leaderboard'?'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300':'hover:bg-slate-100 dark:hover:bg-slate-800'}">BXH</button>
-              <button onclick="state.view='history';stopTimer();render();" class="px-3 py-2 rounded-xl text-sm font-medium ${state.view==='history'?'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300':'hover:bg-slate-100 dark:hover:bg-slate-800'}">Lịch sử</button>
-              <button onclick="state.view='admin';stopTimer();render();" class="px-3 py-2 rounded-xl text-sm font-medium ${state.view==='admin'?'bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300':'hover:bg-slate-100 dark:hover:bg-slate-800'}">Quản trị</button>
-            </nav>
-            <div class="flex items-center gap-2">
-              <button onclick="state.darkMode=!state.darkMode;saveData();render();" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700"><i data-lucide="${state.darkMode?'sun':'moon'}" class="w-4 h-4"></i></button>
-              <button onclick="handleLogout()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:text-rose-500"><i data-lucide="log-out" class="w-4 h-4"></i></button>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+              <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full ${r.bg} border border-slate-200/60 dark:border-slate-700/60">
+                <span>${r.badge}</span>
+                <span class="text-xs font-bold ${r.text}">${r.name}</span>
+                <span class="text-xs font-semibold text-amber-500">★ ${u.stars}</span>
+                <span class="text-xs font-semibold text-cyan-500">✦ ${u.tinhTu}</span>
+              </div>
+
+              <button onclick="openView('leaderboard')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">BXH</button>
+              <button onclick="openView('history')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition hidden sm:inline-block">Lịch sử</button>
+              <button onclick="openView('admin')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 hover:bg-indigo-100 transition">Admin AI</button>
+              <button onclick="toggleTheme()" class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800" title="Đổi giao diện Sáng / Tối">
+                ${state.darkMode ? '☀️' : '🌙'}
+              </button>
+              <button onclick="logout()" class="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-300 flex items-center justify-center text-xs font-bold hover:bg-rose-100" title="Đăng xuất">⎋</button>
             </div>
+          </div>
+          <div class="h-1 bg-slate-100 dark:bg-slate-800">
+            <div class="h-full bg-gradient-to-r ${r.color} transition-all duration-500" style="width:${pct}%"></div>
           </div>
         </header>
-        <main class="max-w-6xl mx-auto px-4 py-6">${mainHtml}</main>
       `;
-      lucide.createIcons();
     }
 
-    function saveQuestionForm(e) {
-      e.preventDefault();
-      if (!state.qForm.content.trim()) {
-        showToast('Vui lòng nhập nội dung câu hỏi!', 'error');
-        return;
+    function renderLogin() {
+      return `
+        <div class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-50 via-white to-purple-50 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950">
+          <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-200/80 dark:border-slate-800 p-8 text-center pop-in">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white text-2xl font-extrabold flex items-center justify-center shadow-lg mb-5">LS</div>
+            <h1 class="text-2xl font-extrabold tracking-tight mb-2">Lịch Sử 11 Arena</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">
+              Hệ thống thi trắc nghiệm 13 bài thông minh với AI đọc ảnh, tạo mã đề xoay vòng, tích lũy <b>Sao</b>, <b>Tinh Tú</b> và leo <b>Rank</b>.
+            </p>
+            <button onclick="demoLogin()" class="w-full py-3.5 px-4 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-sm flex items-center justify-center gap-3 hover:opacity-90 transition shadow-md">
+              <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.8-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.3 0 10.1 0 12s.6 3.7 1.6 5.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-2.9l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5L1.6 16.2C3.5 20 7.4 23 12 23z"/></svg>
+              Đăng nhập bằng Google
+            </button>
+            <p class="text-[11px] text-slate-400 mt-4">Bản chạy trực tiếp trên GitHub Pages (lưu tiến trình tự động vào trình duyệt).</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSetupName() {
+      return `
+        <div class="min-h-screen flex items-center justify-center p-4">
+          <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-200 dark:border-slate-800 p-8 pop-in">
+            <div class="text-4xl mb-3">🎮</div>
+            <h2 class="text-xl font-extrabold mb-1">Đặt tên nhân vật của bạn</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">Tên này sẽ hiển thị trên Bảng xếp hạng và lưu cố định cho tài khoản.</p>
+            <input id="player-name-input" type="text" placeholder="Ví dụ: Sử Thần 11A1" class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-semibold mb-4" />
+            <button onclick="savePlayerName()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition shadow-md">Bắt đầu hành trình</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHome() {
+      const u = state.user;
+      const r = RANKS[u.rankIdx] || RANKS[0];
+      const z2Unlocked = u.rankIdx >= 2;
+      const z1Count = state.questions.filter(q => q.verified && q.lesson <= 6).length;
+      const z2Count = state.questions.filter(q => q.verified && q.lesson >= 7).length;
+
+      return `
+        <main class="max-w-6xl mx-auto px-4 py-6 space-y-6 fade-in">
+          <!-- Thẻ thông tin người chơi -->
+          <section class="rounded-3xl p-6 bg-gradient-to-r ${r.color} text-white shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-2xl font-extrabold border border-white/30">
+                ${u.avatar}
+              </div>
+              <div>
+                <div class="text-xs uppercase tracking-wider text-white/80 font-semibold">Người chơi</div>
+                <h2 class="text-2xl font-extrabold">${u.name}</h2>
+                <div class="flex flex-wrap items-center gap-2 mt-1">
+                  <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-bold">${r.badge} Rank: ${r.name}</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-bold">★ ${u.stars} Sao</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-bold">✦ ${u.tinhTu} Tinh Tú</span>
+                </div>
+              </div>
+            </div>
+            <div class="w-full md:w-72 bg-black/15 rounded-2xl p-4 backdrop-blur-sm">
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span>Tiến trình lên Rank ${u.rankIdx < 5 ? RANKS[u.rankIdx + 1].name : 'Tối đa'}</span>
+                <span>${u.rankIdx < 5 ? `${u.stars}/10 ★` : 'MAX'}</span>
+              </div>
+              <div class="h-2.5 rounded-full bg-white/20 overflow-hidden">
+                <div class="h-full bg-yellow-300 rounded-full transition-all" style="width:${u.rankIdx < 5 ? Math.min(100, (u.stars/10)*100) : 100}%"></div>
+              </div>
+              <div class="text-[11px] text-white/80 mt-2">Quy đổi tự động: <b>100 Tinh Tú = 1 Sao</b> • <b>10 Sao = +1 Rank</b></div>
+            </div>
+          </section>
+
+          <!-- Thống kê nhanh -->
+          <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800">
+              <div class="text-xs text-slate-500">Điểm cao nhất</div>
+              <div class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1">${u.bestScore || 0}</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800">
+              <div class="text-xs text-slate-500">Đề đã hoàn thành</div>
+              <div class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">${u.completedExams || 0}</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800">
+              <div class="text-xs text-slate-500">Câu hỏi hợp lệ</div>
+              <div class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">${state.questions.filter(q => q.verified).length}</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800">
+              <div class="text-xs text-slate-500">Khu vực 2</div>
+              <div class="text-lg font-extrabold mt-1 ${z2Unlocked ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">${z2Unlocked ? '🔓 Đã mở' : '🔒 Đang khóa'}</div>
+            </div>
+          </section>
+
+          <!-- Hai khu vực thi -->
+          <section class="grid md:grid-cols-2 gap-5">
+            <!-- Khu vực 1 -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-xs font-bold">Khu vực 1 • Mở sẵn</span>
+                  <span class="text-xs font-semibold text-slate-500">Vòng ${u.round?.z1 || 1} • Đề ${u.examCode?.z1 || 1}</span>
+                </div>
+                <h3 class="text-xl font-extrabold mb-2">BÀI 1 – BÀI 6</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Ôn tập kiến thức Lịch sử thế giới cận – hiện đại và khu vực Đông Nam Á. Mỗi đề gồm đúng <b>15 câu</b> (có 1–3 câu Đúng/Sai), phủ đủ cả 6 bài.</p>
+                <div class="text-xs text-slate-500 mb-5">Ngân hàng hiện có: <b>${z1Count}</b> câu đã xác minh.</div>
+              </div>
+              <button onclick="generateExam('z1')" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition shadow-md">Bắt đầu thi Bài 1–6</button>
+            </div>
+
+            <!-- Khu vực 2 -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border ${z2Unlocked ? 'border-emerald-300 dark:border-emerald-800' : 'border-slate-200 dark:border-slate-800'} shadow-sm flex flex-col justify-between relative overflow-hidden">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-3 py-1 rounded-full ${z2Unlocked ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-300'} text-xs font-bold">
+                    ${z2Unlocked ? 'Khu vực 2 • Đã mở khóa' : 'Khu vực 2 • Yêu cầu Rank Trung bình'}
+                  </span>
+                  <span class="text-xs font-semibold text-slate-500">Vòng ${u.round?.z2 || 1} • Đề ${u.examCode?.z2 || 1}</span>
+                </div>
+                <h3 class="text-xl font-extrabold mb-2">BÀI 7 – BÀI 13 ${z2Unlocked ? '' : '🔒'}</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Chiến tranh bảo vệ Tổ quốc, các cuộc cải cách lớn và chủ quyền Biển Đông của Việt Nam. Mỗi đề gồm đúng <b>15 câu</b> phủ đủ 7 bài.</p>
+                <div class="text-xs text-slate-500 mb-5">Ngân hàng hiện có: <b>${z2Count}</b> câu đã xác minh.</div>
+              </div>
+              ${z2Unlocked
+                ? `<button onclick="generateExam('z2')" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition shadow-md">Bắt đầu thi Bài 7–13</button>`
+                : `<div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Bạn cần đạt <b>Rank Trung bình</b> để mở khóa khu vực này.</div>`
+              }
+            </div>
+          </section>
+        </main>
+      `;
+    }
+
+    function renderQuiz() {
+      const q = quiz.questions[quiz.currentIndex];
+      const answeredCount = Object.keys(quiz.answers).length;
+      const pct = Math.round((answeredCount / quiz.questions.length) * 100);
+
+      let resultBanner = '';
+      if (quiz.submitted && quiz.result) {
+        const res = quiz.result;
+        resultBanner = `
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border-2 border-indigo-500 shadow-lg mb-6 pop-in">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-indigo-500">Kết quả ${quiz.codeLabel}</div>
+                <div class="text-4xl font-extrabold mt-1">${res.score10}<span class="text-lg text-slate-400"> / 10</span></div>
+                <div class="text-sm text-slate-500 mt-1">Đúng <b>${res.correctCount}</b> câu • Sai <b>${res.wrongCount}</b> câu</div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1.5 rounded-xl font-bold text-sm ${res.deltaStars >= 0 ? 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' : 'bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-300'}">
+                  ${res.deltaStars >= 0 ? '+' : ''}${res.deltaStars} ★ Sao
+                </span>
+                <span class="px-3 py-1.5 rounded-xl font-bold text-sm ${res.netTinhTu >= 0 ? 'bg-cyan-50 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300' : 'bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-300'}">
+                  ${res.netTinhTu >= 0 ? '+' : ''}${res.netTinhTu} ✦ Tinh Tú
+                </span>
+              </div>
+            </div>
+            ${res.rankedUp ? `<div class="mt-4 p-3 rounded-xl bg-gradient-to-r from-amber-400/20 to-orange-500/20 font-bold text-sm">🎉 Chúc mừng! Bạn đã lên Rank <b>${RANKS[state.user.rankIdx].name}</b> ${RANKS[state.user.rankIdx].badge}!</div>` : ''}
+            ${res.unlockedZ2 ? `<div class="mt-2 p-3 rounded-xl bg-emerald-500/15 font-bold text-sm text-emerald-700 dark:text-emerald-300">🔓 Đã mở khóa Khu vực 2: Bài 7 – Bài 13!</div>` : ''}
+            <div class="mt-5 flex flex-wrap gap-3">
+              <button onclick="generateExam('${quiz.zone}')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">ĐỔI SANG MÃ ĐỀ KHÁC</button>
+              <button onclick="goHome()" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition">Về trang chủ</button>
+            </div>
+          </div>
+        `;
       }
-      const payload = {
-        id: state.editingQId || ('q_' + Date.now()),
-        lesson: Number(state.qForm.lesson),
-        type: state.qForm.type,
-        content: state.qForm.content.trim(),
-        explanation: state.qForm.explanation.trim(),
-        createdAt: Date.now(),
-      };
-      if (payload.type === 'mc') {
-        payload.options = state.qForm.options.map((x) => x.trim());
-        payload.correctMC = Number(state.qForm.correctMC);
+
+      let bodyHtml = '';
+      if (q.type === 'mcq') {
+        bodyHtml = q.options.map((opt, oi) => {
+          const picked = quiz.answers[quiz.currentIndex] === oi;
+          let cls = 'border-slate-200 dark:border-slate-700 hover:border-indigo-400';
+          if (quiz.submitted) {
+            if (oi === q.answer) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/30 font-semibold';
+            else if (picked) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-900/30';
+          } else if (picked) {
+            cls = 'border-indigo-600 bg-indigo-50 dark:bg-indigo-900/30 font-semibold';
+          }
+          return `<button ${quiz.submitted ? 'disabled' : ''} onclick="pickMcq(${oi})" class="w-full text-left p-4 rounded-xl border-2 transition ${cls}">${opt}</button>`;
+        }).join('');
       } else {
-        payload.statements = state.qForm.statements.map((x) => x.trim());
-        payload.correctTF = [...state.qForm.correctTF];
+        const tfAns = quiz.answers[quiz.currentIndex] || {};
+        bodyHtml = q.statements.map((st, si) => {
+          const val = tfAns[si];
+          const ok = quiz.submitted ? (val === st.answer) : null;
+          return `
+            <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${quiz.submitted ? (ok ? 'bg-emerald-50/70 dark:bg-emerald-900/20' : 'bg-rose-50/70 dark:bg-rose-900/20') : ''}">
+              <div class="text-sm">${st.text} ${quiz.submitted ? `<span class="ml-1 font-bold text-xs">(${st.answer ? 'Đúng' : 'Sai'})</span>` : ''}</div>
+              <div class="flex gap-2 shrink-0">
+                <button ${quiz.submitted ? 'disabled' : ''} onclick="pickTf(${si}, true)" class="px-3.5 py-1.5 rounded-lg text-xs font-bold border ${val === true ? 'bg-emerald-600 text-white border-emerald-600' : 'border-slate-300 dark:border-slate-600'}">Đúng</button>
+                <button ${quiz.submitted ? 'disabled' : ''} onclick="pickTf(${si}, false)" class="px-3.5 py-1.5 rounded-lg text-xs font-bold border ${val === false ? 'bg-rose-600 text-white border-rose-600' : 'border-slate-300 dark:border-slate-600'}">Sai</button>
+              </div>
+            </div>
+          `;
+        }).join('');
       }
-      if (state.editingQId) {
-        state.questions = state.questions.map((q) => (q.id === state.editingQId ? payload : q));
-        state.editingQId = null;
-      } else {
-        state.questions.unshift(payload);
+
+      return `
+        <main class="max-w-4xl mx-auto px-4 py-6 fade-in">
+          ${resultBanner}
+          <!-- Thanh thông tin bài thi -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${quiz.zone === 'z1' ? 'Bài 1 – Bài 6' : 'Bài 7 – Bài 13'} • ${quiz.codeLabel}</div>
+              <div class="text-xs text-slate-500">Người chơi: <b>${state.user.name}</b> • Tiến độ: ${answeredCount}/${quiz.questions.length} (${pct}%)</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div id="quiz-timer" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono font-bold text-sm">${formatTime(quiz.timeLeft)}</div>
+              ${!quiz.submitted ? `<button onclick="submitQuiz()" class="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition">Nộp bài</button>` : ''}
+            </div>
+          </div>
+
+          <!-- Số thứ tự câu hỏi -->
+          <div class="flex flex-wrap gap-1.5 mb-4">
+            ${quiz.questions.map((qq, idx) => {
+              const isCurr = idx === quiz.currentIndex;
+              const isAns = quiz.answers[idx] !== undefined;
+              let c = 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700';
+              if (isCurr) c = 'bg-indigo-600 text-white border-indigo-600';
+              else if (isAns) c = 'bg-indigo-50 dark:bg-indigo-900/40 border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300';
+              return `<button onclick="goQuestion(${idx})" class="w-9 h-9 rounded-lg border text-xs font-bold transition ${c}">${idx + 1}</button>`;
+            }).join('')}
+          </div>
+
+          <!-- Nội dung câu hỏi -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">Câu ${quiz.currentIndex + 1} / ${quiz.questions.length} • Bài ${q.lesson}</span>
+              <span class="text-[11px] font-semibold text-slate-400">${q.type === 'tf' ? 'Trắc nghiệm Đúng / Sai' : 'Trắc nghiệm 4 đáp án'}</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold leading-relaxed mb-5">${q.question}</h3>
+            <div class="space-y-2.5">${bodyHtml}</div>
+            <div class="mt-6 flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
+              <button onclick="goQuestion(${Math.max(0, quiz.currentIndex - 1)})" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">← Câu trước</button>
+              <button onclick="goQuestion(${Math.min(quiz.questions.length - 1, quiz.currentIndex + 1)})" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Câu tiếp theo →</button>
+            </div>
+          </div>
+        </main>
+      `;
+    }
+
+    function renderLeaderboard() {
+      return `
+        <main class="max-w-4xl mx-auto px-4 py-6 fade-in">
+          <div class="flex items-center justify-between mb-5">
+            <h2 class="text-xl font-extrabold">🏆 Bảng xếp hạng người chơi</h2>
+            <button onclick="goHome()" class="text-sm font-semibold text-indigo-600">← Trang chủ</button>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <table class="w-full text-sm">
+              <thead class="bg-slate-50 dark:bg-slate-800/60 text-xs uppercase text-slate-500">
+                <tr>
+                  <th class="px-4 py-3 text-left">#</th>
+                  <th class="px-4 py-3 text-left">Người chơi</th>
+                  <th class="px-4 py-3 text-left">Rank</th>
+                  <th class="px-4 py-3 text-right">Sao</th>
+                  <th class="px-4 py-3 text-right">Tinh Tú</th>
+                  <th class="px-4 py-3 text-right">Điểm cao nhất</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                ${state.leaderboard.map((p, i) => {
+                  const r = RANKS[p.rankIdx] || RANKS[0];
+                  return `
+                    <tr>
+                      <td class="px-4 py-3 font-extrabold">${i + 1}</td>
+                      <td class="px-4 py-3 font-bold">${p.name}</td>
+                      <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full ${r.bg} ${r.text} text-xs font-bold">${r.badge} ${r.name}</span></td>
+                      <td class="px-4 py-3 text-right font-semibold text-amber-500">★ ${p.stars}</td>
+                      <td class="px-4 py-3 text-right font-semibold text-cyan-500">✦ ${p.tinhTu}</td>
+                      <td class="px-4 py-3 text-right font-bold">${p.bestScore}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </main>
+      `;
+    }
+
+    function renderHistory() {
+      const h = state.user.history || [];
+      return `
+        <main class="max-w-4xl mx-auto px-4 py-6 fade-in">
+          <div class="flex items-center justify-between mb-5">
+            <h2 class="text-xl font-extrabold">📜 Lịch sử làm bài</h2>
+            <button onclick="goHome()" class="text-sm font-semibold text-indigo-600">← Trang chủ</button>
+          </div>
+          ${h.length === 0 ? `<div class="bg-white dark:bg-slate-900 rounded-3xl p-8 text-center text-slate-500 border border-slate-200 dark:border-slate-800">Bạn chưa hoàn thành đề thi nào.</div>` : `
+            <div class="space-y-3">
+              ${h.map(item => `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div class="font-bold">${item.zone} • ${item.codeLabel}</div>
+                    <div class="text-xs text-slate-500">${item.date} • Đúng ${item.correct} / Sai ${item.wrong}</div>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span class="text-lg font-extrabold text-indigo-600">${item.score} đ</span>
+                    <span class="text-xs font-bold text-amber-500">${item.deltaStars >= 0 ? '+' : ''}${item.deltaStars} ★</span>
+                    <span class="text-xs font-bold text-cyan-500">${item.netTinhTu >= 0 ? '+' : ''}${item.netTinhTu} ✦</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </main>
+      `;
+    }
+
+    function renderAdmin() {
+      const counts = {};
+      for (let i = 1; i <= 13; i++) counts[i] = state.questions.filter(q => q.lesson === i).length;
+      const verified = state.questions.filter(q => q.verified).length;
+      const needCheck = state.questions.length - verified;
+
+      return `
+        <main class="max-w-5xl mx-auto px-4 py-6 fade-in space-y-6">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xl font-extrabold">🛠️ Quản trị & Ngân hàng câu hỏi AI</h2>
+            <button onclick="goHome()" class="text-sm font-semibold text-indigo-600">← Trang chủ</button>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800"><div class="text-xs text-slate-500">Tổng câu hỏi</div><div class="text-2xl font-extrabold">${state.questions.length}</div></div>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800"><div class="text-xs text-slate-500">Đã xác minh</div><div class="text-2xl font-extrabold text-emerald-600">${verified}</div></div>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800"><div class="text-xs text-slate-500">Cần xác minh</div><div class="text-2xl font-extrabold text-amber-500">${needCheck}</div></div>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800"><div class="text-xs text-slate-500">Ảnh AI đã xử lý</div><div class="text-2xl font-extrabold text-indigo-600">${state.aiLogs.imagesProcessed}</div></div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="font-extrabold">🤖 AI Vision đọc ảnh câu hỏi & đáp án (Gemini API)</h3>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input id="gemini-key" type="password" value="${state.geminiApiKey || ''}" onchange="state.geminiApiKey = this.value; saveState();" placeholder="Dán Gemini API Key của bạn vào đây..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <label class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm cursor-pointer text-center">
+                Tải nhiều ảnh lên
+                <input type="file" accept="image/*" multiple class="hidden" onchange="handleAiImageUpload(this.files)" />
+              </label>
+            </div>
+            <div id="ai-status" class="text-xs font-semibold text-indigo-500"></div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800">
+            <h3 class="font-extrabold mb-3">📊 Phân bố câu hỏi theo 13 bài</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2">
+              ${Array.from({length: 13}, (_, i) => i + 1).map(l => `
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-center">
+                  <div class="text-xs font-semibold text-slate-500">Bài ${l}</div>
+                  <div class="text-lg font-extrabold">${counts[l]}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </main>
+      `;
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      let html = '';
+      if (currentView === 'login') html = renderLogin();
+      else if (currentView === 'setup-name') html = renderSetupName();
+      else {
+        html += renderHeader();
+        if (currentView === 'home') html += renderHome();
+        else if (currentView === 'quiz') html += renderQuiz();
+        else if (currentView === 'leaderboard') html += renderLeaderboard();
+        else if (currentView === 'history') html += renderHistory();
+        else if (currentView === 'admin') html += renderAdmin();
       }
-      state.qForm.content = '';
-      state.qForm.options = ['', '', '', ''];
-      state.qForm.statements = ['', '', '', ''];
-      state.qForm.explanation = '';
-      saveData();
-      showToast('Đã lưu câu hỏi!', 'success');
+
+      if (toastMsg) {
+        const bg = toastMsg.type === 'error' ? 'bg-rose-600' : toastMsg.type === 'success' ? 'bg-emerald-600' : 'bg-slate-900';
+        html += `<div class="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl text-white text-sm font-semibold shadow-xl ${bg} pop-in">${toastMsg.msg}</div>`;
+      }
+
+      app.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 8. HÀNH ĐỘNG (ACTIONS)
+    // =========================================================================
+    function demoLogin() {
+      if (!state.user) {
+        state.user = {
+          id: 'u_' + Date.now(),
+          name: '',
+          email: 'student@gmail.com',
+          avatar: 'HS',
+          role: 'admin',
+          rankIdx: 0,
+          stars: 0,
+          tinhTu: 0,
+          history: [],
+          bestScore: 0,
+          completedExams: 0,
+          usedQIds: { z1: [], z2: [] },
+          round: { z1: 1, z2: 1 },
+          examCode: { z1: 1, z2: 1 }
+        };
+      }
+      currentView = state.user.name ? 'home' : 'setup-name';
+      saveState();
       render();
     }
 
-    function deleteQuestion(id) {
-      showConfirm('Xóa câu hỏi?', 'Bạn có chắc chắn muốn xóa câu hỏi này không?', 'Xóa', () => {
-        state.questions = state.questions.filter((q) => q.id !== id);
-        saveData();
-        showToast('Đã xóa câu hỏi.', 'info');
-        render();
-      });
+    function savePlayerName() {
+      const val = (document.getElementById('player-name-input')?.value || '').trim();
+      if (!val) { showToast('Vui lòng nhập tên người chơi!', 'error'); return; }
+      state.user.name = val;
+      state.user.avatar = val.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      currentView = 'home';
+      saveState();
+      render();
     }
 
-    // Khởi chạy ứng dụng
+    function logout() {
+      if (quiz?.timerId) clearInterval(quiz.timerId);
+      quiz = null;
+      currentView = 'login';
+      render();
+    }
+
+    function goHome() {
+      if (quiz?.timerId) clearInterval(quiz.timerId);
+      currentView = 'home';
+      render();
+    }
+
+    function openView(v) {
+      if (quiz?.timerId) clearInterval(quiz.timerId);
+      currentView = v;
+      render();
+    }
+
+    function toggleTheme() {
+      state.darkMode = !state.darkMode;
+      applyTheme();
+      saveState();
+      render();
+    }
+
+    function goQuestion(idx) {
+      quiz.currentIndex = idx;
+      render();
+    }
+
+    function pickMcq(oi) {
+      quiz.answers[quiz.currentIndex] = oi;
+      render();
+    }
+
+    function pickTf(si, val) {
+      if (!quiz.answers[quiz.currentIndex]) quiz.answers[quiz.currentIndex] = {};
+      quiz.answers[quiz.currentIndex][si] = val;
+      render();
+    }
+
     render();
   </script>
 </body>
